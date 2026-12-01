@@ -182,8 +182,16 @@ def load_catalog_data(
     ]
     merged["stock_status"] = [item[0] for item in classifications]
     merged["is_in_stock"] = [item[1] for item in classifications]
-    merged["restock_eta"] = merged["restock_eta"].where(merged["restock_eta"].notna(), None)
-    merged["updated_at"] = merged["updated_at"].where(merged["updated_at"].notna(), None)
+    merged["restock_eta"] = pd.Series(
+        [val if pd.notna(val) else None for val in merged["restock_eta"]],
+        index=merged.index,
+        dtype=object,
+    )
+    merged["updated_at"] = pd.Series(
+        [val if pd.notna(val) else None for val in merged["updated_at"]],
+        index=merged.index,
+        dtype=object,
+    )
 
     merged = merged[merged["stock_status"] != "discontinued"].copy()
 
