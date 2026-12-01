@@ -1,0 +1,398 @@
+"""Core hybrid search engine for Thelawala Grocery Search."""
+
+from __future__ import annotations
+
+import math
+import re
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+from pathlib import Path
+
+import pandas as pd
+from rapidfuzz import fuzz
+
+from thelawala_search.data_loader import load_catalog_data
+from thelawala_search.log_signals import SearchLogSignals, load_search_log_signals
+from thelawala_search.query_parser import ParsedQuery, parse_query
+
+_TOKEN_RE = re.compile(r"[^\s.,!?;:\"'()\[\]{}/\\|<>@#$%^&*~`+=_-]+")
+
+_FIELD_WEIGHTS: dict[str, float] = {
+    "name": 3.0,
+    "brand": 2.0,
+    "category": 1.0,
+    "description": 1.0,
+}
+_BM25_K1 = 1.5
+_BM25_B = 0.75
+_FUZZY_THRESHOLD = 82.0
+_MAX_RESULTS = 10
+
+_BAKERY_OR_CHOC_TERMS: frozenset[str] = frozenset(
+    {"chocolate", "bread", "rusk", "biscuit", "cake", "cookie"}
+)
+_FLAVORED_OR_POWDER_TERMS: frozenset[str] = frozenset(
+    {"flavoured", "flavored", "powder"}
+)
+
+
+@dataclass(frozen=True)
+class SearchResult:
+    """Public search result item with product and availability metadata."""
+
+    sku_id: str
+    name: str
+    brand: str
+    category: str
+    size: str
+    price: float
+    supplier: str
+    stock_status: str
+    is_in_stock: bool
+    restock_eta: str | None
+    score: float
+
+
+@dataclass(frozen=True, slots=True)
+class _IndexedProduct:
+    """Lightweight precomputed product record for fast query-time scoring."""
+
+    sku_id: str
+    name: str
+    brand: str
+    category: str
+    size: str
+    price: float
+    supplier: str
+    stock_status: str
+    is_in_stock: bool
+    restock_eta: str | None
+    name_norm: str
+    brand_norm: str
+    name_brand_norm: str
+    name_tokens: frozenset[str]
+    is_private_label: bool
+    size_value: float | None
+    size_unit: str | None
+    weighted_tf: dict[str, float]
+    doc_length: float
+
+
+def _tokenize(text: str) -> list[str]:
+    """Tokenize already-normalized text."""
+    if not text:
+        return []
+    return _TOKEN_RE.findall(text)
+
+
+class SearchEngine:
+    """Local hybrid search engine combining BM25, RapidFuzz, logs, and business rules."""
+
+    def __init__(
+        self,
+        catalog_df: pd.DataFrame,
+        log_signals: SearchLogSignals | None = None,
+    ) -> None:
+        self._log_signals = log_signals or SearchLogSignals()
+        self._products: list[_IndexedProduct] = []
+        self._inverted_index: dict[str, tuple[int, ...]] = {}
+        self._idf: dict[str, float] = {}
+        self._avg_doc_length: float = 1.0
+        self._known_brands: tuple[str, ...] = ()
+        self._build_index(catalog_df)
+
+    @classmethod
+    def from_files(
+        cls,
+        catalog_path: Path | str = Path("data/catalog.csv"),
+        inventory_path: Path | str = Path("data/inventory.csv"),
+        log_path: Path | str | None = Path("data/search_log.jsonl"),
+    ) -> SearchEngine:
+        """Load datasets from disk and initialize the search index once."""
+        catalog_df = load_catalog_data(catalog_path, inventory_path)
+        signals: SearchLogSignals | None = None
+        if log_path is not None and Path(log_path).exists():
+            valid_skus = set(catalog_df["sku_id"])
+            signals = load_search_log_signals(log_path, valid_skus=valid_skus)
+        return cls(catalog_df=catalog_df, log_signals=signals)
+
+    @property
+    def product_count(self) -> int:
+        """Return the number of indexed active/unknown-stock products."""
+        return len(self._products)
+
+    @property
+    def known_brands(self) -> tuple[str, ...]:
+        """Return distinct normalized brands present in the catalog."""
+        return self._known_brands
+
+    def _build_index(self, catalog_df: pd.DataFrame) -> None:
+        """Build lightweight product records, inverted index, and BM25 IDF."""
+        postings: dict[str, list[int]] = defaultdict(list)
+        brands: set[str] = set()
+        total_length = 0.0
+
+        for idx, row in enumerate(catalog_df.itertuples(index=False)):
+            name_toks = _tokenize(row.name_norm)
+            brand_toks = _tokenize(row.brand_norm)
+            cat_toks = _tokenize(row.category_norm)
+            desc_toks = _tokenize(row.description_norm)
+
+            weighted_tf: dict[str, float] = defaultdict(float)
+            for field_name, toks in (
+                ("name", name_toks),
+                ("brand", brand_toks),
+                ("category", cat_toks),
+                ("description", desc_toks),
+            ):
+                weight = _FIELD_WEIGHTS[field_name]
+                for tok, count in Counter(toks).items():
+                    weighted_tf[tok] += weight * count
+
+            doc_length = sum(weighted_tf.values())
+            total_length += doc_length
+
+            for tok in weighted_tf:
+                postings[tok].append(idx)
+
+            if row.brand_norm:
+                brands.add(row.brand_norm)
+
+            size_val = None if pd.isna(row.size_value) else float(row.size_value)
+            size_unit = None if pd.isna(row.size_unit) else str(row.size_unit)
+            restock_eta = (
+                None if row.restock_eta is None or pd.isna(row.restock_eta) else str(row.restock_eta)
+            )
+
+            self._products.append(
+                _IndexedProduct(
+                    sku_id=str(row.sku_id),
+                    name=str(row.name),
+                    brand=str(row.brand),
+                    category=str(row.category),
+                    size=str(row.size),
+                    price=float(row.price),
+                    supplier=str(row.supplier),
+                    stock_status=str(row.stock_status),
+                    is_in_stock=bool(row.is_in_stock),
+                    restock_eta=restock_eta,
+                    name_norm=str(row.name_norm),
+                    brand_norm=str(row.brand_norm),
+                    name_brand_norm=f"{row.name_norm} {row.brand_norm}".strip(),
+                    name_tokens=frozenset(name_toks),
+                    is_private_label=bool(row.is_private_label),
+                    size_value=size_val,
+                    size_unit=size_unit,
+                    weighted_tf=dict(weighted_tf),
+                    doc_length=doc_length,
+                )
+            )
+
+        num_docs = len(self._products)
+        self._avg_doc_length = (total_length / num_docs) if num_docs > 0 else 1.0
+        if self._avg_doc_length <= 0.0:
+            self._avg_doc_length = 1.0
+
+        self._inverted_index = {tok: tuple(doc_ids) for tok, doc_ids in postings.items()}
+        self._idf = {
+            tok: math.log(1.0 + (num_docs - len(doc_ids) + 0.5) / (len(doc_ids) + 0.5))
+            for tok, doc_ids in self._inverted_index.items()
+        }
+        self._known_brands = tuple(sorted(brands))
+
+    def _compute_bm25(self, parsed: ParsedQuery) -> dict[int, float]:
+        """Compute field-weighted BM25 scores for candidate documents."""
+        scores: dict[int, float] = defaultdict(float)
+        avg_dl = self._avg_doc_length
+
+        for tok in set(parsed.tokens):
+            doc_ids = self._inverted_index.get(tok)
+            if not doc_ids:
+                continue
+            idf = self._idf[tok]
+            for doc_id in doc_ids:
+                prod = self._products[doc_id]
+                tf = prod.weighted_tf[tok]
+                denom = tf + _BM25_K1 * (1.0 - _BM25_B + _BM25_B * (prod.doc_length / avg_dl))
+                scores[doc_id] += idf * (tf * (_BM25_K1 + 1.0)) / denom
+        return dict(scores)
+
+    def _compute_fuzzy_scores(
+        self,
+        parsed: ParsedQuery,
+        bm25_scores: dict[int, float],
+    ) -> dict[int, float]:
+        """Match out-of-vocabulary query tokens against catalog vocabulary via RapidFuzz."""
+        missing_tokens = [
+            tok for tok in set(parsed.tokens)
+            if tok not in self._inverted_index and len(tok) >= 3
+        ]
+        if not missing_tokens:
+            return {}
+
+        fuzzy_scores: dict[int, float] = defaultdict(float)
+        vocab = self._inverted_index.keys()
+        for q_tok in missing_tokens:
+            best_matches: list[tuple[str, float]] = []
+            for v_tok in vocab:
+                if abs(len(q_tok) - len(v_tok)) > 3:
+                    continue
+                sim = fuzz.ratio(q_tok, v_tok)
+                if sim >= _FUZZY_THRESHOLD:
+                    best_matches.append((v_tok, sim))
+
+            for v_tok, sim in best_matches:
+                weight = (sim / 100.0) * 3.0
+                for doc_id in self._inverted_index[v_tok]:
+                    # Prefer matches where the fuzzy token appears in name or brand
+                    prod = self._products[doc_id]
+                    if v_tok in prod.name_tokens or v_tok in prod.brand_norm:
+                        fuzzy_scores[doc_id] = max(fuzzy_scores[doc_id], weight)
+                    else:
+                        fuzzy_scores[doc_id] = max(fuzzy_scores[doc_id], weight * 0.5)
+        return dict(fuzzy_scores)
+
+    def _business_score(self, prod: _IndexedProduct, parsed: ParsedQuery) -> float:
+        """Compute B1, B4, B5, and B7 business-rule score adjustments."""
+        adj = 0.0
+
+        # B1: Customer brand preference vs private label
+        if parsed.brand is not None:
+            if prod.brand_norm == parsed.brand:
+                adj += 4.5
+            else:
+                adj -= 2.0
+        elif prod.is_private_label:
+            adj += 0.45
+
+        # B4: Compatible pack-size proximity boost
+        if (
+            parsed.target_size_value is not None
+            and parsed.target_size_unit is not None
+            and prod.size_unit == parsed.target_size_unit
+            and prod.size_value is not None
+            and parsed.target_size_value > 0
+        ):
+            rel_diff = abs(prod.size_value - parsed.target_size_value) / parsed.target_size_value
+            if rel_diff <= 0.05:
+                adj += 2.2
+            elif rel_diff <= 0.25:
+                adj += 0.8
+
+        # B5: Generic milk searches prioritize plain dairy milk
+        if parsed.is_milk_query and not parsed.wants_flavored_milk:
+            if prod.name_tokens & _BAKERY_OR_CHOC_TERMS:
+                adj -= 4.0
+            elif prod.name_tokens & _FLAVORED_OR_POWDER_TERMS:
+                adj -= 2.5
+            elif "milk" in prod.name_tokens:
+                adj += 2.0
+
+        # B7: Historical search signals (bounded)
+        query_aff = max(
+            self._log_signals.get_query_affinity(parsed.normalized_query, prod.sku_id),
+            self._log_signals.get_query_affinity(parsed.expanded_query, prod.sku_id),
+        )
+        global_pop = self._log_signals.get_global_popularity(prod.sku_id)
+        adj += 1.2 * query_aff + 0.35 * global_pop
+
+        return adj
+
+    def search_detailed(
+        self,
+        query: str | None,
+        limit: int = _MAX_RESULTS,
+    ) -> tuple[ParsedQuery, list[SearchResult]]:
+        """Execute hybrid search and return parsed intent plus ranked SearchResults."""
+        capped_limit = max(1, min(limit, _MAX_RESULTS))
+        parsed = parse_query(query, self._known_brands)
+        if not parsed.tokens:
+            return parsed, []
+
+        bm25_scores = self._compute_bm25(parsed)
+        fuzzy_scores = self._compute_fuzzy_scores(parsed, bm25_scores)
+
+        candidate_ids = set(bm25_scores.keys()) | set(fuzzy_scores.keys())
+        if not candidate_ids:
+            return parsed, []
+
+        # Combine base text relevance (BM25 + fuzzy supplement)
+        base_text_scores: dict[int, float] = {}
+        for doc_id in candidate_ids:
+            bm25 = bm25_scores.get(doc_id, 0.0)
+            fz = fuzzy_scores.get(doc_id, 0.0)
+            base_text_scores[doc_id] = bm25 + fz
+
+        # B3: Hard budget filtering
+        filtered_ids: list[int] = []
+        for doc_id in candidate_ids:
+            price = self._products[doc_id].price
+            if parsed.max_price is not None and price > parsed.max_price:
+                continue
+            if parsed.min_price is not None and price < parsed.min_price:
+                continue
+            filtered_ids.append(doc_id)
+
+        if not filtered_ids:
+            return parsed, []
+
+        # For price-oriented queries (e.g. "cheap rice"), keep strongly matching
+        # candidates so tangentially matching items don't outrank core matches.
+        if parsed.sort_by_price:
+            max_text = max(base_text_scores[doc_id] for doc_id in filtered_ids)
+            if max_text > 0.0:
+                threshold = 0.6 * max_text
+                strong_ids = [
+                    doc_id for doc_id in filtered_ids if base_text_scores[doc_id] >= threshold
+                ]
+                if strong_ids:
+                    filtered_ids = strong_ids
+
+        scored: list[tuple[int, float, _IndexedProduct]] = []
+        for doc_id in filtered_ids:
+            prod = self._products[doc_id]
+            total_score = base_text_scores[doc_id] + self._business_score(prod, parsed)
+            scored.append((doc_id, total_score, prod))
+
+        # B2 & B6: Inventory tiering first, then relevance (or price for cheap queries)
+        if parsed.sort_by_price:
+            scored.sort(
+                key=lambda item: (
+                    0 if item[2].is_in_stock else 1,
+                    item[2].price,
+                    -round(item[1], 6),
+                    item[2].sku_id,
+                )
+            )
+        else:
+            scored.sort(
+                key=lambda item: (
+                    0 if item[2].is_in_stock else 1,
+                    -round(item[1], 6),
+                    item[2].price,
+                    item[2].sku_id,
+                )
+            )
+
+        results = [
+            SearchResult(
+                sku_id=prod.sku_id,
+                name=prod.name,
+                brand=prod.brand,
+                category=prod.category,
+                size=prod.size,
+                price=prod.price,
+                supplier=prod.supplier,
+                stock_status=prod.stock_status,
+                is_in_stock=prod.is_in_stock,
+                restock_eta=prod.restock_eta,
+                score=round(score, 4),
+            )
+            for _, score, prod in scored[:capped_limit]
+        ]
+        return parsed, results
+
+    def search(self, query: str | None, limit: int = _MAX_RESULTS) -> list[str]:
+        """Return at most 10 ranked catalog SKU IDs for the given query."""
+        _, results = self.search_detailed(query, limit=limit)
+        return [item.sku_id for item in results]
