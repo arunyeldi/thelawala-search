@@ -12,6 +12,7 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from thelawala_search.data_loader import load_catalog_data, normalize_text, parse_size
+from thelawala_search.query_parser import parse_query
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 
@@ -100,3 +101,77 @@ class TestDataLoaderDataset:
         assert df["size_value"].notna().all()
         assert df["size_unit"].isin(["g", "ml", "pcs"]).all()
         assert (df["price"] > 0).all()
+
+
+class TestQueryParserUnit:
+    """Unit tests for query normalization, aliases, constraints, and intent."""
+
+    KNOWN_BRANDS = ("Godavari", "Gold Winner", "Harvest Gold", "Amul", "Thela Fresh")
+
+    def test_empty_and_whitespace_queries(self) -> None:
+        for raw in ("", "   ", None):
+            parsed = parse_query(raw, self.KNOWN_BRANDS)
+            assert parsed.normalized_query == ""
+            assert parsed.tokens == ()
+            assert parsed.brand is None
+            assert parsed.max_price is None
+
+    def test_local_language_and_synonym_expansion(self) -> None:
+        assert parse_query("paalu").tokens == ("milk",)
+        assert parse_query("పాలు").tokens == ("milk",)
+        assert parse_query("दूध").tokens == ("milk",)
+        assert parse_query("పెరుగు").tokens == ("curd",)
+        assert parse_query("kandi pappu").tokens == ("toor", "dal")
+        assert parse_query("కందిపప్పు").tokens == ("toor", "dal")
+        assert parse_query("biyyam").tokens == ("rice",)
+        assert parse_query("चावल").tokens == ("rice",)
+        assert parse_query("eggplant").tokens == ("brinjal",)
+        assert parse_query("vankaya").tokens == ("brinjal",)
+        assert parse_query("munagakaya").tokens == ("drumstick",)
+        assert parse_query("red lentils").tokens == ("masoor", "dal")
+
+    def test_brand_extraction_avoids_partial_false_positives(self) -> None:
+        parsed_brand = parse_query("godavari paalu", self.KNOWN_BRANDS)
+        assert parsed_brand.brand == "godavari"
+        assert parsed_brand.tokens == ("godavari", "milk")
+        assert parsed_brand.is_milk_query is True
+
+        parsed_unknown = parse_query("deccan gold oil", self.KNOWN_BRANDS)
+        assert parsed_unknown.brand is None
+        assert parsed_unknown.tokens == ("deccan", "gold", "oil")
+
+    def test_price_and_cheapest_extraction(self) -> None:
+        parsed_max = parse_query("oil under 200", self.KNOWN_BRANDS)
+        assert parsed_max.max_price == 200.0
+        assert parsed_max.min_price is None
+        assert parsed_max.tokens == ("oil",)
+
+        parsed_min = parse_query("rice above 100", self.KNOWN_BRANDS)
+        assert parsed_min.min_price == 100.0
+        assert parsed_min.tokens == ("rice",)
+
+        parsed_cheap = parse_query("cheapest milk", self.KNOWN_BRANDS)
+        assert parsed_cheap.sort_by_price is True
+        assert parsed_cheap.tokens == ("milk",)
+        assert parsed_cheap.is_milk_query is True
+
+    def test_pack_size_extraction(self) -> None:
+        p1 = parse_query("atta 5kg", self.KNOWN_BRANDS)
+        assert p1.target_size_value == 5000.0
+        assert p1.target_size_unit == "g"
+        assert p1.tokens == ("atta",)
+
+        p2 = parse_query("milk 1 litre", self.KNOWN_BRANDS)
+        assert p2.target_size_value == 1000.0
+        assert p2.target_size_unit == "ml"
+        assert p2.tokens == ("milk",)
+
+    def test_milk_vs_flavored_milk_intent(self) -> None:
+        plain = parse_query("milk")
+        assert plain.is_milk_query is True
+        assert plain.wants_flavored_milk is False
+
+        choc = parse_query("MILK CHOCOLAATE")
+        assert choc.is_milk_query is True
+        assert choc.wants_flavored_milk is True
+
