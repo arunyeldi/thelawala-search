@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -11,6 +12,8 @@ SRC_DIR = Path(__file__).resolve().parents[1] / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
+from thelawala_search.batch import main as batch_main
+from thelawala_search.batch import run_batch
 from thelawala_search.data_loader import load_catalog_data, normalize_text, parse_size
 from thelawala_search.engine import SearchEngine
 from thelawala_search.log_signals import load_search_log_signals
@@ -327,6 +330,55 @@ class TestSearchEngineIntegration:
             _, detailed = shared_engine.search_detailed(q)
             assert len(detailed) > 0
             assert expected in detailed[0].name.lower()
+
+
+class TestBatchSearch:
+    """Unit and integration tests for batch search runner and CLI."""
+
+    def test_missing_input_file_raises_and_cli_returns_nonzero(self, tmp_path: Path) -> None:
+        with pytest.raises(FileNotFoundError):
+            run_batch(tmp_path / "missing.txt", tmp_path / "out.jsonl")
+
+        exit_code = batch_main(
+            ["--input", str(tmp_path / "missing.txt"), "--output", str(tmp_path / "out.jsonl")]
+        )
+        assert exit_code == 1
+
+    def test_batch_preserves_order_queries_and_valid_jsonl(
+        self, tmp_path: Path, shared_engine: SearchEngine, shared_catalog_df
+    ) -> None:
+        queries = [
+            "milk",
+            "oil under 200",
+            "दूध",
+            "  ",
+            "xyz123random",
+            "atta 5kg",
+        ]
+        in_file = tmp_path / "queries.txt"
+        out_file = tmp_path / "results.jsonl"
+        in_file.write_text("\n".join(queries) + "\n", encoding="utf-8")
+
+        count = run_batch(in_file, out_file, engine=shared_engine)
+        assert count == len(queries)
+
+        valid_skus = set(shared_catalog_df["sku_id"])
+        lines = out_file.read_text(encoding="utf-8").splitlines()
+        assert len(lines) == len(queries)
+
+        parsed_rows = [json.loads(line) for line in lines]
+        assert [row["query"] for row in parsed_rows] == queries
+
+        for row in parsed_rows:
+            assert isinstance(row["results"], list)
+            assert len(row["results"]) <= 10
+            assert all(sku in valid_skus for sku in row["results"])
+
+        assert parsed_rows[3]["results"] == []
+        assert parsed_rows[4]["results"] == []
+        assert len(parsed_rows[0]["results"]) > 0
+        assert len(parsed_rows[2]["results"]) > 0
+
 
 
 
