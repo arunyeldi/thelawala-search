@@ -6,18 +6,17 @@ import json
 import sys
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 SRC_DIR = Path(__file__).resolve().parents[1] / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
+from thelawala_search import SearchEngine, load_catalog_data, parse_query, run_batch
 from thelawala_search.batch import main as batch_main
-from thelawala_search.batch import run_batch
-from thelawala_search.data_loader import load_catalog_data, normalize_text, parse_size
-from thelawala_search.engine import SearchEngine
+from thelawala_search.data_loader import normalize_text, parse_size
 from thelawala_search.log_signals import load_search_log_signals
-from thelawala_search.query_parser import parse_query
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 
@@ -378,6 +377,74 @@ class TestBatchSearch:
         assert parsed_rows[4]["results"] == []
         assert len(parsed_rows[0]["results"]) > 0
         assert len(parsed_rows[2]["results"]) > 0
+
+
+class TestBackendAcceptanceAndScalability:
+    """End-to-end acceptance checks across all 23 required scenarios and 20k scale."""
+
+    REQUIRED_QUERIES = [
+        "milk",
+        "rice",
+        "shampoo",
+        "paalu",
+        "kandi pappu",
+        "दूध",
+        "పెరుగు",
+        "panner",
+        "MILK CHOCOLAATE",
+        "godavari milk",
+        "deccan gold oil",
+        "oil under 200",
+        "ghee under 500",
+        "atta 5kg",
+        "cheap rice",
+        "cheapest milk",
+        "eggplant",
+        "red lentils",
+        "fish",
+        "phone recharge",
+        "xyz123random",
+        "",
+        "   ",
+    ]
+
+    def test_all_required_queries_via_batch_and_engine(
+        self, tmp_path: Path, shared_engine: SearchEngine, shared_catalog_df
+    ) -> None:
+        valid_skus = set(shared_catalog_df["sku_id"])
+        in_file = tmp_path / "all_queries.txt"
+        out_file = tmp_path / "all_results.jsonl"
+        in_file.write_text("\n".join(self.REQUIRED_QUERIES) + "\n", encoding="utf-8")
+
+        processed = run_batch(in_file, out_file, engine=shared_engine)
+        assert processed == len(self.REQUIRED_QUERIES)
+
+        rows = [json.loads(line) for line in out_file.read_text(encoding="utf-8").splitlines()]
+        assert [r["query"] for r in rows] == self.REQUIRED_QUERIES
+        for row in rows:
+            assert len(row["results"]) <= 10
+            assert all(sku in valid_skus for sku in row["results"])
+
+        # Determinism check
+        assert shared_engine.search("milk") == shared_engine.search("milk")
+        # deccan gold oil returns oil products without locking onto unrelated brands
+        _, deccan_res = shared_engine.search_detailed("deccan gold oil")
+        assert len(deccan_res) > 0
+        assert any("oil" in r.name.lower() for r in deccan_res)
+
+    def test_scalability_20000_products(self, shared_catalog_df) -> None:
+        # Replicate catalog rows to 20,000 synthetic SKUs (test-only fixture)
+        repeats = (20000 // len(shared_catalog_df)) + 1
+        scaled = pd.concat([shared_catalog_df] * repeats, ignore_index=True).iloc[:20000].copy()
+        scaled["sku_id"] = [f"SCALE{i:05d}" for i in range(20000)]
+
+        engine_20k = SearchEngine(scaled)
+        assert engine_20k.product_count == 20000
+
+        for q in ("milk", "panner", "oil under 200", "godavari milk", "atta 5kg"):
+            res = engine_20k.search(q)
+            assert 1 <= len(res) <= 10
+
 
 
 
