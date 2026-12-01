@@ -1,0 +1,1101 @@
+sku_id,name,brand,category,size,price,supplier,description
+SKU0001,Milk,Amul,Dairy,500 ml,36.00,FreshKart Wholesale,Fresh toned cow milk
+SKU0002,Full Cream Milk,Amul,Dairy,1 L,91.54,Metro Supply Co,Rich full cream dairy milk
+SKU0003,Toned Milk,Milky Mist,Dairy,1 L,54.41,Deccan Distributors,Daily toned milk
+SKU0004,Buffalo Milk,Thela Fresh,Dairy,500 ml,41.76,Deccan Distributors,Fresh buffalo milk
+SKU0005,Chocolate Milk,Amul,Dairy,200 ml,26.93,Local Farm Network,Ready to drink flavoured milk
+SKU0006,Flavoured Milk,Godavari,Dairy,180 ml,32.57,Deccan Distributors,Sweet flavoured dairy drink
+SKU0007,Milk Powder,Heritage,Dairy,500 g,261.94,Metro Supply Co,Dairy whitener and milk powder
+SKU0008,Curd,Thela Fresh,Dairy,500 g,44.01,Deccan Distributors,Fresh set curd
+SKU0009,Paneer,Thela Fresh,Dairy,200 g,74.51,Local Farm Network,Fresh cottage cheese
+SKU0010,Butter,Milky Mist,Dairy,100 g,72.12,SouthMart Foods,Salted table butter
+SKU0011,Basmati Rice,Fortune,Staples,1 kg,104.31,Metro Supply Co,Premium long grain rice
+SKU0012,Sona Masoori Rice,Daawat,Staples,5 kg,376.03,SouthMart Foods,Everyday medium grain rice
+SKU0013,Raw Rice,India Gate,Staples,5 kg,294.66,Metro Supply Co,Daily cooking rice
+SKU0014,Brown Rice,Aashirvaad,Staples,1 kg,91.32,Deccan Distributors,Whole grain brown rice
+SKU0015,Wheat Atta,Daawat,Staples,5 kg,274.19,SouthMart Foods,Whole wheat flour for chapati
+SKU0016,Multigrain Atta,Thela Select,Staples,1 kg,115.88,Deccan Distributors,Multigrain wheat flour
+SKU0017,Maida,Daawat,Staples,1 kg,50.24,Deccan Distributors,Refined wheat flour
+SKU0018,Toor Dal,Thela Select,Pulses,1 kg,200.10,SouthMart Foods,Split pigeon peas kandi pappu
+SKU0019,Moong Dal,24 Mantra,Pulses,1 kg,142.16,Metro Supply Co,Yellow split green gram
+SKU0020,Masoor Dal,Thela Select,Pulses,1 kg,121.85,FreshKart Wholesale,Red lentils
+SKU0021,Chana Dal,Tata Sampann,Pulses,1 kg,115.30,Local Farm Network,Split Bengal gram
+SKU0022,Urad Dal,Fortune,Pulses,1 kg,133.21,Local Farm Network,Black gram split
+SKU0023,Sunflower Oil,Fortune,Edible Oils,1 L,171.08,SouthMart Foods,Refined sunflower cooking oil
+SKU0024,Groundnut Oil,Thela Select,Edible Oils,1 L,226.07,Metro Supply Co,Peanut cooking oil
+SKU0025,Rice Bran Oil,Gold Winner,Edible Oils,1 L,152.53,Metro Supply Co,Refined rice bran oil
+SKU0026,Mustard Oil,Gold Winner,Edible Oils,1 L,193.64,Metro Supply Co,Kachi ghani mustard oil
+SKU0027,Turmeric Powder,Thela Select,Spices,100 g,53.37,Metro Supply Co,Haldi powder
+SKU0028,Red Chilli Powder,Eastern,Spices,100 g,53.71,SouthMart Foods,Hot red chilli powder
+SKU0029,Coriander Powder,Thela Select,Spices,100 g,47.03,SouthMart Foods,Dhaniya powder
+SKU0030,Garam Masala,Eastern,Spices,100 g,83.78,FreshKart Wholesale,Mixed Indian spice blend
+SKU0031,Tomato,Thela Fresh,Fruits & Vegetables,500 g,26.93,Deccan Distributors,Fresh red tomatoes
+SKU0032,Onion,Farm Fresh,Fruits & Vegetables,1 kg,38.72,FreshKart Wholesale,Fresh onions
+SKU0033,Potato,Local Harvest,Fruits & Vegetables,1 kg,29.52,SouthMart Foods,Fresh potatoes
+SKU0034,Brinjal,Farm Fresh,Fruits & Vegetables,500 g,26.63,Metro Supply Co,Eggplant vankaya
+SKU0035,Bottle Gourd,Local Harvest,Fruits & Vegetables,1 pc,46.16,SouthMart Foods,Fresh lauki sorakaya
+SKU0036,Drumstick,Farm Fresh,Fruits & Vegetables,250 g,46.48,Deccan Distributors,Fresh munagakaya
+SKU0037,Banana,Local Harvest,Fruits & Vegetables,6 pcs,51.63,Metro Supply Co,Fresh ripe bananas
+SKU0038,Apple,Farm Fresh,Fruits & Vegetables,1 kg,204.84,Deccan Distributors,Fresh apples
+SKU0039,Bread,Harvest Gold,Bakery,400 g,35.32,Local Farm Network,Sliced white sandwich bread
+SKU0040,Brown Bread,Harvest Gold,Bakery,400 g,40.00,SouthMart Foods,Whole wheat sliced bread
+SKU0041,Rusk,Thela Fresh,Bakery,200 g,43.37,SouthMart Foods,Crispy tea rusk
+SKU0042,Toothpaste,Dove,Personal Care,150 g,124.65,Deccan Distributors,Fluoride daily toothpaste
+SKU0043,Bath Soap,Lifebuoy,Personal Care,100 g,42.77,SouthMart Foods,Moisturizing bathing soap
+SKU0044,Shampoo,Pears,Personal Care,180 ml,165.91,SouthMart Foods,Daily care shampoo
+SKU0045,Dishwash Gel,Vim,Household,500 ml,148.04,Metro Supply Co,Dish cleaning liquid
+SKU0046,Detergent Powder,Vim,Household,1 kg,145.35,FreshKart Wholesale,Laundry detergent powder
+SKU0047,Floor Cleaner,Surf Excel,Household,1 L,202.58,Local Farm Network,Disinfectant floor cleaner
+SKU0048,Tea,Nescafe,Beverages,250 g,159.44,FreshKart Wholesale,Black tea leaves
+SKU0049,Instant Coffee,Tata Tea,Beverages,100 g,202.45,Metro Supply Co,Instant coffee powder
+SKU0050,Packaged Drinking Water,Nescafe,Beverages,1 L,25.01,Metro Supply Co,Packaged mineral water
+SKU0051,Milk,Heritage,Dairy,1 kg,27.72,Local Farm Network,Fresh toned cow milk
+SKU0052,Full Cream Milk,Godavari,Dairy,500 g,90.99,FreshKart Wholesale,Rich full cream dairy milk
+SKU0053,Toned Milk,Heritage,Dairy,2 kg,74.25,Local Farm Network,Daily toned milk
+SKU0054,Buffalo Milk,Godavari,Dairy,1 kg,35.87,Local Farm Network,Fresh buffalo milk
+SKU0055,Chocolate Milk,Thela Fresh,Dairy,1 kg,24.80,Local Farm Network,Ready to drink flavoured milk
+SKU0056,Flavoured Milk,Godavari,Dairy,2 kg,31.85,SouthMart Foods,Sweet flavoured dairy drink
+SKU0057,Milk Powder,Thela Fresh,Dairy,1 kg,299.43,Local Farm Network,Dairy whitener and milk powder
+SKU0058,Curd,Milky Mist,Dairy,5 kg,47.34,FreshKart Wholesale,Fresh set curd
+SKU0059,Paneer,Heritage,Dairy,500 g,80.14,Local Farm Network,Fresh cottage cheese
+SKU0060,Butter,Heritage,Dairy,500 g,70.74,Metro Supply Co,Salted table butter
+SKU0061,Basmati Rice,Daawat,Staples,1 L,107.29,Deccan Distributors,Premium long grain rice
+SKU0062,Sona Masoori Rice,Fortune,Staples,200 g,347.15,Metro Supply Co,Everyday medium grain rice
+SKU0063,Raw Rice,Daawat,Staples,2 kg,356.73,FreshKart Wholesale,Daily cooking rice
+SKU0064,Brown Rice,Daawat,Staples,1 L,87.45,Deccan Distributors,Whole grain brown rice
+SKU0065,Wheat Atta,Aashirvaad,Staples,1 kg,259.08,FreshKart Wholesale,Whole wheat flour for chapati
+SKU0066,Multigrain Atta,Daawat,Staples,1 L,104.27,SouthMart Foods,Multigrain wheat flour
+SKU0067,Maida,India Gate,Staples,200 g,61.02,Deccan Distributors,Refined wheat flour
+SKU0068,Toor Dal,Thela Select,Pulses,200 g,209.29,Metro Supply Co,Split pigeon peas kandi pappu
+SKU0069,Moong Dal,Fortune,Pulses,500 g,128.37,SouthMart Foods,Yellow split green gram
+SKU0070,Masoor Dal,24 Mantra,Pulses,1 L,103.01,Local Farm Network,Red lentils
+SKU0071,Chana Dal,Fortune,Pulses,2 kg,77.41,Metro Supply Co,Split Bengal gram
+SKU0072,Urad Dal,24 Mantra,Pulses,5 kg,187.01,FreshKart Wholesale,Black gram split
+SKU0073,Sunflower Oil,Thela Select,Edible Oils,200 g,188.67,FreshKart Wholesale,Refined sunflower cooking oil
+SKU0074,Groundnut Oil,Fortune,Edible Oils,2 kg,195.49,Local Farm Network,Peanut cooking oil
+SKU0075,Rice Bran Oil,Freedom,Edible Oils,500 g,176.59,FreshKart Wholesale,Refined rice bran oil
+SKU0076,Mustard Oil,Fortune,Edible Oils,2 kg,220.90,FreshKart Wholesale,Kachi ghani mustard oil
+SKU0077,Turmeric Powder,Everest,Spices,100 g,35.14,SouthMart Foods,Haldi powder
+SKU0078,Red Chilli Powder,Everest,Spices,100 g,46.68,Local Farm Network,Hot red chilli powder
+SKU0079,Coriander Powder,Thela Select,Spices,100 g,45.77,Deccan Distributors,Dhaniya powder
+SKU0080,Garam Masala,Thela Select,Spices,100 g,67.42,Metro Supply Co,Mixed Indian spice blend
+SKU0081,Tomato,Farm Fresh,Fruits & Vegetables,500 g,25.30,SouthMart Foods,Fresh red tomatoes
+SKU0082,Onion,Farm Fresh,Fruits & Vegetables,1 kg,45.99,SouthMart Foods,Fresh onions
+SKU0083,Potato,Thela Fresh,Fruits & Vegetables,1 kg,29.61,Deccan Distributors,Fresh potatoes
+SKU0084,Brinjal,Thela Fresh,Fruits & Vegetables,500 g,27.45,Metro Supply Co,Eggplant vankaya
+SKU0085,Bottle Gourd,Thela Fresh,Fruits & Vegetables,1 pc,40.72,SouthMart Foods,Fresh lauki sorakaya
+SKU0086,Drumstick,Farm Fresh,Fruits & Vegetables,250 g,53.89,Deccan Distributors,Fresh munagakaya
+SKU0087,Banana,Farm Fresh,Fruits & Vegetables,6 pcs,44.98,Local Farm Network,Fresh ripe bananas
+SKU0088,Apple,Local Harvest,Fruits & Vegetables,1 kg,207.42,FreshKart Wholesale,Fresh apples
+SKU0089,Bread,Thela Fresh,Bakery,400 g,50.60,Deccan Distributors,Sliced white sandwich bread
+SKU0090,Brown Bread,Modern,Bakery,400 g,56.46,Local Farm Network,Whole wheat sliced bread
+SKU0091,Rusk,Britannia,Bakery,200 g,40.85,FreshKart Wholesale,Crispy tea rusk
+SKU0092,Toothpaste,Dove,Personal Care,150 g,104.57,FreshKart Wholesale,Fluoride daily toothpaste
+SKU0093,Bath Soap,Clinic Plus,Personal Care,100 g,36.46,SouthMart Foods,Moisturizing bathing soap
+SKU0094,Shampoo,Sunsilk,Personal Care,180 ml,186.08,Metro Supply Co,Daily care shampoo
+SKU0095,Dishwash Gel,Vim,Household,500 ml,110.33,SouthMart Foods,Dish cleaning liquid
+SKU0096,Detergent Powder,Tide,Household,1 kg,124.06,SouthMart Foods,Laundry detergent powder
+SKU0097,Floor Cleaner,Harpic,Household,1 L,149.54,Local Farm Network,Disinfectant floor cleaner
+SKU0098,Tea,Coca-Cola,Beverages,250 g,121.91,Metro Supply Co,Black tea leaves
+SKU0099,Instant Coffee,Coca-Cola,Beverages,100 g,171.68,Local Farm Network,Instant coffee powder
+SKU0100,Packaged Drinking Water,Red Label,Beverages,1 L,17.57,FreshKart Wholesale,Packaged mineral water
+SKU0101,Milk,Godavari,Dairy,500 ml,37.10,Deccan Distributors,"Fresh toned cow milk, value pack"
+SKU0102,Full Cream Milk,Godavari,Dairy,1 L,64.73,Deccan Distributors,"Rich full cream dairy milk, value pack"
+SKU0103,Toned Milk,Heritage,Dairy,1 L,57.12,SouthMart Foods,"Daily toned milk, value pack"
+SKU0104,Buffalo Milk,Amul,Dairy,500 ml,31.49,Deccan Distributors,"Fresh buffalo milk, value pack"
+SKU0105,Chocolate Milk,Milky Mist,Dairy,200 ml,33.87,FreshKart Wholesale,"Ready to drink flavoured milk, value pack"
+SKU0106,Flavoured Milk,Godavari,Dairy,180 ml,27.39,Local Farm Network,"Sweet flavoured dairy drink, value pack"
+SKU0107,Milk Powder,Thela Fresh,Dairy,500 g,264.75,Metro Supply Co,"Dairy whitener and milk powder, value pack"
+SKU0108,Curd,Godavari,Dairy,500 g,42.15,SouthMart Foods,"Fresh set curd, value pack"
+SKU0109,Paneer,Milky Mist,Dairy,200 g,100.14,Deccan Distributors,"Fresh cottage cheese, value pack"
+SKU0110,Butter,Milky Mist,Dairy,100 g,64.33,FreshKart Wholesale,"Salted table butter, value pack"
+SKU0111,Basmati Rice,Fortune,Staples,1 kg,142.37,FreshKart Wholesale,"Premium long grain rice, value pack"
+SKU0112,Sona Masoori Rice,Fortune,Staples,5 kg,279.54,FreshKart Wholesale,"Everyday medium grain rice, value pack"
+SKU0113,Raw Rice,Daawat,Staples,5 kg,262.82,Metro Supply Co,"Daily cooking rice, value pack"
+SKU0114,Brown Rice,Aashirvaad,Staples,1 kg,99.93,Metro Supply Co,"Whole grain brown rice, value pack"
+SKU0115,Wheat Atta,Thela Select,Staples,5 kg,245.64,Metro Supply Co,"Whole wheat flour for chapati, value pack"
+SKU0116,Multigrain Atta,Fortune,Staples,1 kg,102.78,FreshKart Wholesale,"Multigrain wheat flour, value pack"
+SKU0117,Maida,Thela Select,Staples,1 kg,44.98,SouthMart Foods,"Refined wheat flour, value pack"
+SKU0118,Toor Dal,Organic Tattva,Pulses,1 kg,201.41,Metro Supply Co,"Split pigeon peas kandi pappu, value pack"
+SKU0119,Moong Dal,24 Mantra,Pulses,1 kg,119.44,SouthMart Foods,"Yellow split green gram, value pack"
+SKU0120,Masoor Dal,Fortune,Pulses,1 kg,110.78,Deccan Distributors,"Red lentils, value pack"
+SKU0121,Chana Dal,Organic Tattva,Pulses,1 kg,113.07,Local Farm Network,"Split Bengal gram, value pack"
+SKU0122,Urad Dal,Thela Select,Pulses,1 kg,188.14,SouthMart Foods,"Black gram split, value pack"
+SKU0123,Sunflower Oil,Gold Winner,Edible Oils,1 L,134.62,Local Farm Network,"Refined sunflower cooking oil, value pack"
+SKU0124,Groundnut Oil,Gold Winner,Edible Oils,1 L,197.53,Local Farm Network,"Peanut cooking oil, value pack"
+SKU0125,Rice Bran Oil,Thela Select,Edible Oils,1 L,162.96,Deccan Distributors,"Refined rice bran oil, value pack"
+SKU0126,Mustard Oil,Thela Select,Edible Oils,1 L,172.90,FreshKart Wholesale,"Kachi ghani mustard oil, value pack"
+SKU0127,Turmeric Powder,Aachi,Spices,100 g,44.65,Metro Supply Co,"Haldi powder, value pack"
+SKU0128,Red Chilli Powder,Aachi,Spices,100 g,66.00,Metro Supply Co,"Hot red chilli powder, value pack"
+SKU0129,Coriander Powder,Eastern,Spices,100 g,46.16,Local Farm Network,"Dhaniya powder, value pack"
+SKU0130,Garam Masala,Thela Select,Spices,100 g,81.95,Local Farm Network,"Mixed Indian spice blend, value pack"
+SKU0131,Tomato,Thela Fresh,Fruits & Vegetables,500 g,28.72,SouthMart Foods,"Fresh red tomatoes, value pack"
+SKU0132,Onion,Farm Fresh,Fruits & Vegetables,1 kg,52.80,Deccan Distributors,"Fresh onions, value pack"
+SKU0133,Potato,Thela Fresh,Fruits & Vegetables,1 kg,35.19,SouthMart Foods,"Fresh potatoes, value pack"
+SKU0134,Brinjal,Local Harvest,Fruits & Vegetables,500 g,33.80,Local Farm Network,"Eggplant vankaya, value pack"
+SKU0135,Bottle Gourd,Farm Fresh,Fruits & Vegetables,1 pc,48.70,SouthMart Foods,"Fresh lauki sorakaya, value pack"
+SKU0136,Drumstick,Farm Fresh,Fruits & Vegetables,250 g,56.65,FreshKart Wholesale,"Fresh munagakaya, value pack"
+SKU0137,Banana,Local Harvest,Fruits & Vegetables,6 pcs,46.91,Metro Supply Co,"Fresh ripe bananas, value pack"
+SKU0138,Apple,Farm Fresh,Fruits & Vegetables,1 kg,188.38,Local Farm Network,"Fresh apples, value pack"
+SKU0139,Bread,Thela Fresh,Bakery,400 g,36.83,FreshKart Wholesale,"Sliced white sandwich bread, value pack"
+SKU0140,Brown Bread,Modern,Bakery,400 g,54.79,Local Farm Network,"Whole wheat sliced bread, value pack"
+SKU0141,Rusk,Modern,Bakery,200 g,48.62,FreshKart Wholesale,"Crispy tea rusk, value pack"
+SKU0142,Toothpaste,Clinic Plus,Personal Care,150 g,105.56,SouthMart Foods,"Fluoride daily toothpaste, value pack"
+SKU0143,Bath Soap,Clinic Plus,Personal Care,100 g,45.99,Metro Supply Co,"Moisturizing bathing soap, value pack"
+SKU0144,Shampoo,Clinic Plus,Personal Care,180 ml,122.87,SouthMart Foods,"Daily care shampoo, value pack"
+SKU0145,Dishwash Gel,Surf Excel,Household,500 ml,147.82,FreshKart Wholesale,"Dish cleaning liquid, value pack"
+SKU0146,Detergent Powder,Lizol,Household,1 kg,143.34,Deccan Distributors,"Laundry detergent powder, value pack"
+SKU0147,Floor Cleaner,Lizol,Household,1 L,175.21,SouthMart Foods,"Disinfectant floor cleaner, value pack"
+SKU0148,Tea,Tata Tea,Beverages,250 g,119.26,SouthMart Foods,"Black tea leaves, value pack"
+SKU0149,Instant Coffee,Nescafe,Beverages,100 g,229.50,Local Farm Network,"Instant coffee powder, value pack"
+SKU0150,Packaged Drinking Water,Red Label,Beverages,1 L,23.86,FreshKart Wholesale,"Packaged mineral water, value pack"
+SKU0151,Packaged Drinking Water,Milky Mist,Dairy,1 L,27.04,Deccan Distributors,Fresh toned cow milk
+SKU0152,Full Cream Milk Premium,Thela Fresh,Dairy,1 L,60.05,Local Farm Network,Rich full cream dairy milk
+SKU0153,Toned Milk Premium,Amul,Dairy,1 L,52.84,Deccan Distributors,Daily toned milk
+SKU0154,Buffalo Milk Premium,Heritage,Dairy,500 ml,35.00,Local Farm Network,Fresh buffalo milk
+SKU0155,Chocolate Milk Premium,Milky Mist,Dairy,200 ml,29.94,Metro Supply Co,Ready to drink flavoured milk
+SKU0156,Flavoured Milk Premium,Milky Mist,Dairy,180 ml,27.32,SouthMart Foods,Sweet flavoured dairy drink
+SKU0157,Milk Powder Premium,Milky Mist,Dairy,500 g,208.58,FreshKart Wholesale,Dairy whitener and milk powder
+SKU0158,Curd Premium,Heritage,Dairy,500 g,31.24,Local Farm Network,Fresh set curd
+SKU0159,Paneer Premium,Godavari,Dairy,200 g,76.75,Metro Supply Co,Fresh cottage cheese
+SKU0160,Butter Premium,Heritage,Dairy,100 g,49.88,Metro Supply Co,Salted table butter
+SKU0161,Basmati Rice Premium,Daawat,Staples,1 kg,129.51,FreshKart Wholesale,Premium long grain rice
+SKU0162,Sona Masoori Rice Premium,Thela Select,Staples,5 kg,381.07,Local Farm Network,Everyday medium grain rice
+SKU0163,Raw Rice Premium,Fortune,Staples,5 kg,360.02,FreshKart Wholesale,Daily cooking rice
+SKU0164,Brown Rice Premium,Aashirvaad,Staples,1 kg,112.42,Local Farm Network,Whole grain brown rice
+SKU0165,Wheat Atta Premium,Aashirvaad,Staples,5 kg,283.76,Local Farm Network,Whole wheat flour for chapati
+SKU0166,Multigrain Atta Premium,Daawat,Staples,1 kg,80.45,Deccan Distributors,Multigrain wheat flour
+SKU0167,Maida Premium,Thela Select,Staples,1 kg,44.47,Metro Supply Co,Refined wheat flour
+SKU0168,Toor Dal Premium,Organic Tattva,Pulses,1 kg,185.82,FreshKart Wholesale,Split pigeon peas kandi pappu
+SKU0169,Moong Dal Premium,Fortune,Pulses,1 kg,131.14,Metro Supply Co,Yellow split green gram
+SKU0170,Masoor Dal Premium,Fortune,Pulses,1 kg,122.77,FreshKart Wholesale,Red lentils
+SKU0171,Chana Dal Premium,Thela Select,Pulses,1 kg,103.32,SouthMart Foods,Split Bengal gram
+SKU0172,Urad Dal Premium,Tata Sampann,Pulses,1 kg,163.81,Deccan Distributors,Black gram split
+SKU0173,Sunflower Oil Premium,Fortune,Edible Oils,1 L,140.60,FreshKart Wholesale,Refined sunflower cooking oil
+SKU0174,Groundnut Oil Premium,Gold Winner,Edible Oils,1 L,220.13,Deccan Distributors,Peanut cooking oil
+SKU0175,Rice Bran Oil Premium,Saffola,Edible Oils,1 L,148.86,Metro Supply Co,Refined rice bran oil
+SKU0176,Mustard Oil Premium,Saffola,Edible Oils,1 L,178.89,FreshKart Wholesale,Kachi ghani mustard oil
+SKU0177,Turmeric Powder Premium,MDH,Spices,100 g,45.27,Local Farm Network,Haldi powder
+SKU0178,Red Chilli Powder Premium,Thela Select,Spices,100 g,72.51,Local Farm Network,Hot red chilli powder
+SKU0179,Coriander Powder Premium,Aachi,Spices,100 g,46.87,Deccan Distributors,Dhaniya powder
+SKU0180,Garam Masala Premium,MDH,Spices,100 g,77.80,Local Farm Network,Mixed Indian spice blend
+SKU0181,Tomato Premium,Local Harvest,Fruits & Vegetables,500 g,34.84,Metro Supply Co,Fresh red tomatoes
+SKU0182,Onion Premium,Farm Fresh,Fruits & Vegetables,1 kg,50.56,Deccan Distributors,Fresh onions
+SKU0183,Potato Premium,Thela Fresh,Fruits & Vegetables,1 kg,43.87,Local Farm Network,Fresh potatoes
+SKU0184,Brinjal Premium,Thela Fresh,Fruits & Vegetables,500 g,32.46,FreshKart Wholesale,Eggplant vankaya
+SKU0185,Bottle Gourd Premium,Local Harvest,Fruits & Vegetables,1 pc,47.69,SouthMart Foods,Fresh lauki sorakaya
+SKU0186,Drumstick Premium,Farm Fresh,Fruits & Vegetables,250 g,44.23,Metro Supply Co,Fresh munagakaya
+SKU0187,Banana Premium,Farm Fresh,Fruits & Vegetables,6 pcs,40.01,FreshKart Wholesale,Fresh ripe bananas
+SKU0188,Apple Premium,Local Harvest,Fruits & Vegetables,1 kg,238.08,Metro Supply Co,Fresh apples
+SKU0189,Bread Premium,Thela Fresh,Bakery,400 g,53.40,Deccan Distributors,Sliced white sandwich bread
+SKU0190,Brown Bread Premium,Modern,Bakery,400 g,45.88,Metro Supply Co,Whole wheat sliced bread
+SKU0191,Rusk Premium,Harvest Gold,Bakery,200 g,43.87,Deccan Distributors,Crispy tea rusk
+SKU0192,Toothpaste Premium,Clinic Plus,Personal Care,150 g,87.64,FreshKart Wholesale,Fluoride daily toothpaste
+SKU0193,Bath Soap Premium,Sunsilk,Personal Care,100 g,49.06,Metro Supply Co,Moisturizing bathing soap
+SKU0194,Shampoo Premium,Sunsilk,Personal Care,180 ml,144.10,Local Farm Network,Daily care shampoo
+SKU0195,Dishwash Gel Premium,Tide,Household,500 ml,133.07,FreshKart Wholesale,Dish cleaning liquid
+SKU0196,Detergent Powder Premium,Harpic,Household,1 kg,118.27,Deccan Distributors,Laundry detergent powder
+SKU0197,Floor Cleaner Premium,Tide,Household,1 L,162.60,Deccan Distributors,Disinfectant floor cleaner
+SKU0198,Tea Premium,Nescafe,Beverages,250 g,136.75,SouthMart Foods,Black tea leaves
+SKU0199,Instant Coffee Premium,Red Label,Beverages,100 g,221.21,SouthMart Foods,Instant coffee powder
+SKU0200,Packaged Drinking Water Premium,Bru,Beverages,1 L,17.28,Metro Supply Co,Packaged mineral water
+SKU0201,Milk,Amul,Dairy,500 ml,34.16,SouthMart Foods,Fresh toned cow milk
+SKU0202,Full Cream Milk,Thela Fresh,Dairy,1 L,66.10,Metro Supply Co,Rich full cream dairy milk
+SKU0203,Toned Milk,Thela Fresh,Dairy,1 L,59.20,Metro Supply Co,Daily toned milk
+SKU0204,Buffalo Milk,Heritage,Dairy,500 ml,45.51,SouthMart Foods,Fresh buffalo milk
+SKU0205,Chocolate Milk,Godavari,Dairy,200 ml,38.06,FreshKart Wholesale,Ready to drink flavoured milk
+SKU0206,Flavoured Milk,Godavari,Dairy,180 ml,27.67,FreshKart Wholesale,Sweet flavoured dairy drink
+SKU0207,Milk Powder,Godavari,Dairy,500 g,285.09,Local Farm Network,Dairy whitener and milk powder
+SKU0208,Curd,Amul,Dairy,500 g,49.75,Local Farm Network,Fresh set curd
+SKU0209,Paneer,Godavari,Dairy,200 g,85.11,Deccan Distributors,Fresh cottage cheese
+SKU0210,Butter,Amul,Dairy,100 g,72.90,SouthMart Foods,Salted table butter
+SKU0211,Basmati Rice,Aashirvaad,Staples,1 kg,105.24,SouthMart Foods,Premium long grain rice
+SKU0212,Sona Masoori Rice,Fortune,Staples,5 kg,301.92,Metro Supply Co,Everyday medium grain rice
+SKU0213,Raw Rice,Thela Select,Staples,5 kg,263.76,Local Farm Network,Daily cooking rice
+SKU0214,Brown Rice,Fortune,Staples,1 kg,94.37,Deccan Distributors,Whole grain brown rice
+SKU0215,Wheat Atta,India Gate,Staples,5 kg,295.28,SouthMart Foods,Whole wheat flour for chapati
+SKU0216,Multigrain Atta,Thela Select,Staples,1 kg,122.78,Local Farm Network,Multigrain wheat flour
+SKU0217,Maida,Thela Select,Staples,1 kg,55.68,FreshKart Wholesale,Refined wheat flour
+SKU0218,Toor Dal,Fortune,Pulses,1 kg,168.33,FreshKart Wholesale,Split pigeon peas kandi pappu
+SKU0219,Moong Dal,Fortune,Pulses,1 kg,167.91,Metro Supply Co,Yellow split green gram
+SKU0220,Masoor Dal,Fortune,Pulses,1 kg,105.84,Metro Supply Co,Red lentils
+SKU0221,Chana Dal,Tata Sampann,Pulses,1 kg,118.06,FreshKart Wholesale,Split Bengal gram
+SKU0222,Urad Dal,Thela Select,Pulses,1 kg,141.69,SouthMart Foods,Black gram split
+SKU0223,Sunflower Oil,Gold Winner,Edible Oils,1 L,162.67,SouthMart Foods,Refined sunflower cooking oil
+SKU0224,Groundnut Oil,Fortune,Edible Oils,1 L,152.80,Metro Supply Co,Peanut cooking oil
+SKU0225,Rice Bran Oil,Thela Select,Edible Oils,1 L,137.61,FreshKart Wholesale,Refined rice bran oil
+SKU0226,Mustard Oil,Thela Select,Edible Oils,1 L,143.43,Local Farm Network,Kachi ghani mustard oil
+SKU0227,Turmeric Powder,Eastern,Spices,100 g,53.09,Deccan Distributors,Haldi powder
+SKU0228,Red Chilli Powder,Eastern,Spices,100 g,51.16,Metro Supply Co,Hot red chilli powder
+SKU0229,Coriander Powder,Thela Select,Spices,100 g,32.69,Metro Supply Co,Dhaniya powder
+SKU0230,Garam Masala,MDH,Spices,100 g,68.38,Metro Supply Co,Mixed Indian spice blend
+SKU0231,Tomato,Thela Fresh,Fruits & Vegetables,500 g,33.02,Local Farm Network,Fresh red tomatoes
+SKU0232,Onion,Local Harvest,Fruits & Vegetables,1 kg,52.76,Deccan Distributors,Fresh onions
+SKU0233,Potato,Local Harvest,Fruits & Vegetables,1 kg,30.75,Metro Supply Co,Fresh potatoes
+SKU0234,Brinjal,Local Harvest,Fruits & Vegetables,500 g,38.21,FreshKart Wholesale,Eggplant vankaya
+SKU0235,Bottle Gourd,Farm Fresh,Fruits & Vegetables,1 pc,41.82,Deccan Distributors,Fresh lauki sorakaya
+SKU0236,Drumstick,Thela Fresh,Fruits & Vegetables,250 g,42.22,Local Farm Network,Fresh munagakaya
+SKU0237,Banana,Farm Fresh,Fruits & Vegetables,6 pcs,49.42,Metro Supply Co,Fresh ripe bananas
+SKU0238,Apple,Farm Fresh,Fruits & Vegetables,1 kg,195.09,Local Farm Network,Fresh apples
+SKU0239,Bread,Harvest Gold,Bakery,400 g,50.08,FreshKart Wholesale,Sliced white sandwich bread
+SKU0240,Brown Bread,Britannia,Bakery,400 g,58.84,FreshKart Wholesale,Whole wheat sliced bread
+SKU0241,Rusk,Britannia,Bakery,200 g,36.42,Local Farm Network,Crispy tea rusk
+SKU0242,Toothpaste,Dove,Personal Care,150 g,120.07,Deccan Distributors,Fluoride daily toothpaste
+SKU0243,Bath Soap,Pears,Personal Care,100 g,45.08,FreshKart Wholesale,Moisturizing bathing soap
+SKU0244,Shampoo,Lifebuoy,Personal Care,180 ml,190.68,Local Farm Network,Daily care shampoo
+SKU0245,Dishwash Gel,Surf Excel,Household,500 ml,104.53,Local Farm Network,Dish cleaning liquid
+SKU0246,Detergent Powder,Surf Excel,Household,1 kg,143.92,Local Farm Network,Laundry detergent powder
+SKU0247,Floor Cleaner,Lizol,Household,1 L,153.16,SouthMart Foods,Disinfectant floor cleaner
+SKU0248,Tea,Nescafe,Beverages,250 g,174.34,SouthMart Foods,Black tea leaves
+SKU0249,Instant Coffee,Bru,Beverages,100 g,189.07,FreshKart Wholesale,Instant coffee powder
+SKU0250,Packaged Drinking Water,Nescafe,Beverages,1 L,18.22,FreshKart Wholesale,Packaged mineral water
+SKU0251,Milk,Milky Mist,Dairy,500 ml,35.12,Local Farm Network,Fresh toned cow milk
+SKU0252,Full Cream Milk,Godavari,Dairy,1 L,86.00,Metro Supply Co,Rich full cream dairy milk
+SKU0253,Toned Milk,Heritage,Dairy,1 L,62.05,Local Farm Network,Daily toned milk
+SKU0254,Buffalo Milk,Godavari,Dairy,500 ml,33.73,Local Farm Network,Fresh buffalo milk
+SKU0255,Chocolate Milk,Amul,Dairy,200 ml,36.30,Metro Supply Co,Ready to drink flavoured milk
+SKU0256,Flavoured Milk,Heritage,Dairy,180 ml,32.65,Local Farm Network,Sweet flavoured dairy drink
+SKU0257,Milk Powder,Heritage,Dairy,500 g,264.83,Local Farm Network,Dairy whitener and milk powder
+SKU0258,Curd,Heritage,Dairy,500 g,38.92,Deccan Distributors,Fresh set curd
+SKU0259,Paneer,Heritage,Dairy,200 g,82.16,FreshKart Wholesale,Fresh cottage cheese
+SKU0260,Butter,Amul,Dairy,100 g,53.56,Local Farm Network,Salted table butter
+SKU0261,Basmati Rice,Thela Select,Staples,1 kg,97.20,Deccan Distributors,Premium long grain rice
+SKU0262,Sona Masoori Rice,Thela Select,Staples,5 kg,344.51,Metro Supply Co,Everyday medium grain rice
+SKU0263,Raw Rice,India Gate,Staples,5 kg,273.72,FreshKart Wholesale,Daily cooking rice
+SKU0264,Brown Rice,Aashirvaad,Staples,1 kg,98.87,Metro Supply Co,Whole grain brown rice
+SKU0265,Wheat Atta,Thela Select,Staples,5 kg,273.59,SouthMart Foods,Whole wheat flour for chapati
+SKU0266,Multigrain Atta,Aashirvaad,Staples,1 kg,108.95,FreshKart Wholesale,Multigrain wheat flour
+SKU0267,Maida,India Gate,Staples,1 kg,51.12,SouthMart Foods,Refined wheat flour
+SKU0268,Toor Dal,Organic Tattva,Pulses,1 kg,193.17,SouthMart Foods,Split pigeon peas kandi pappu
+SKU0269,Moong Dal,Thela Select,Pulses,1 kg,156.25,Metro Supply Co,Yellow split green gram
+SKU0270,Masoor Dal,Organic Tattva,Pulses,1 kg,113.16,Deccan Distributors,Red lentils
+SKU0271,Chana Dal,Tata Sampann,Pulses,1 kg,115.96,SouthMart Foods,Split Bengal gram
+SKU0272,Urad Dal,Organic Tattva,Pulses,1 kg,128.17,Local Farm Network,Black gram split
+SKU0273,Sunflower Oil,Fortune,Edible Oils,1 L,127.07,Deccan Distributors,Refined sunflower cooking oil
+SKU0274,Groundnut Oil,Saffola,Edible Oils,1 L,181.86,Local Farm Network,Peanut cooking oil
+SKU0275,Rice Bran Oil,Gold Winner,Edible Oils,1 L,156.28,Metro Supply Co,Refined rice bran oil
+SKU0276,Mustard Oil,Saffola,Edible Oils,1 L,203.03,Metro Supply Co,Kachi ghani mustard oil
+SKU0277,Turmeric Powder,Everest,Spices,100 g,43.67,Metro Supply Co,Haldi powder
+SKU0278,Red Chilli Powder,MDH,Spices,100 g,49.52,Local Farm Network,Hot red chilli powder
+SKU0279,Coriander Powder,Everest,Spices,100 g,34.71,Deccan Distributors,Dhaniya powder
+SKU0280,Garam Masala,Thela Select,Spices,100 g,99.04,FreshKart Wholesale,Mixed Indian spice blend
+SKU0281,Tomato,Farm Fresh,Fruits & Vegetables,500 g,26.22,Deccan Distributors,Fresh red tomatoes
+SKU0282,Onion,Farm Fresh,Fruits & Vegetables,1 kg,41.69,SouthMart Foods,Fresh onions
+SKU0283,Potato,Farm Fresh,Fruits & Vegetables,1 kg,38.23,Deccan Distributors,Fresh potatoes
+SKU0284,Brinjal,Thela Fresh,Fruits & Vegetables,500 g,38.45,Local Farm Network,Eggplant vankaya
+SKU0285,Bottle Gourd,Farm Fresh,Fruits & Vegetables,1 pc,39.50,Deccan Distributors,Fresh lauki sorakaya
+SKU0286,Drumstick,Thela Fresh,Fruits & Vegetables,250 g,50.86,Metro Supply Co,Fresh munagakaya
+SKU0287,Banana,Farm Fresh,Fruits & Vegetables,6 pcs,60.90,Local Farm Network,Fresh ripe bananas
+SKU0288,Apple,Local Harvest,Fruits & Vegetables,1 kg,234.47,SouthMart Foods,Fresh apples
+SKU0289,Bread,Modern,Bakery,400 g,44.24,FreshKart Wholesale,Sliced white sandwich bread
+SKU0290,Brown Bread,Thela Fresh,Bakery,400 g,57.53,FreshKart Wholesale,Whole wheat sliced bread
+SKU0291,Rusk,Britannia,Bakery,200 g,45.43,Deccan Distributors,Crispy tea rusk
+SKU0292,Toothpaste,Lifebuoy,Personal Care,150 g,118.67,Local Farm Network,Fluoride daily toothpaste
+SKU0293,Bath Soap,Dove,Personal Care,100 g,38.45,SouthMart Foods,Moisturizing bathing soap
+SKU0294,Shampoo,Sunsilk,Personal Care,180 ml,186.80,Local Farm Network,Daily care shampoo
+SKU0295,Dishwash Gel,Harpic,Household,500 ml,137.38,SouthMart Foods,Dish cleaning liquid
+SKU0296,Detergent Powder,Tide,Household,1 kg,119.11,Metro Supply Co,Laundry detergent powder
+SKU0297,Floor Cleaner,Vim,Household,1 L,131.90,FreshKart Wholesale,Disinfectant floor cleaner
+SKU0298,Tea,Tata Tea,Beverages,250 g,190.37,FreshKart Wholesale,Black tea leaves
+SKU0299,Instant Coffee,Tata Tea,Beverages,100 g,237.35,Deccan Distributors,Instant coffee powder
+SKU0300,Packaged Drinking Water,Red Label,Beverages,1 L,18.67,FreshKart Wholesale,Packaged mineral water
+SKU0301,Milk,Amul,Dairy,5 kg,34.15,Metro Supply Co,Fresh toned cow milk
+SKU0302,Full Cream Milk,Amul,Dairy,1 L,80.57,Deccan Distributors,Rich full cream dairy milk
+SKU0303,Toned Milk,Heritage,Dairy,1 L,69.08,Deccan Distributors,Daily toned milk
+SKU0304,Buffalo Milk,Heritage,Dairy,5 kg,38.35,SouthMart Foods,Fresh buffalo milk
+SKU0305,Chocolate Milk,Godavari,Dairy,5 kg,27.80,SouthMart Foods,Ready to drink flavoured milk
+SKU0306,Flavoured Milk,Godavari,Dairy,2 kg,32.93,Local Farm Network,Sweet flavoured dairy drink
+SKU0307,Milk Powder,Milky Mist,Dairy,2 kg,207.86,Metro Supply Co,Dairy whitener and milk powder
+SKU0308,Curd,Godavari,Dairy,200 g,45.89,SouthMart Foods,Fresh set curd
+SKU0309,Paneer,Milky Mist,Dairy,1 L,75.46,Metro Supply Co,Fresh cottage cheese
+SKU0310,Butter,Thela Fresh,Dairy,2 kg,70.69,FreshKart Wholesale,Salted table butter
+SKU0311,Basmati Rice,India Gate,Staples,2 kg,100.84,Metro Supply Co,Premium long grain rice
+SKU0312,Sona Masoori Rice,India Gate,Staples,500 g,279.55,Local Farm Network,Everyday medium grain rice
+SKU0313,Raw Rice,Fortune,Staples,500 g,338.97,Deccan Distributors,Daily cooking rice
+SKU0314,Brown Rice,Daawat,Staples,1 L,96.39,Metro Supply Co,Whole grain brown rice
+SKU0315,Wheat Atta,Fortune,Staples,5 kg,338.45,Deccan Distributors,Whole wheat flour for chapati
+SKU0316,Multigrain Atta,Daawat,Staples,2 kg,122.49,FreshKart Wholesale,Multigrain wheat flour
+SKU0317,Maida,Thela Select,Staples,2 kg,53.82,Local Farm Network,Refined wheat flour
+SKU0318,Toor Dal,Fortune,Pulses,1 kg,137.74,Local Farm Network,Split pigeon peas kandi pappu
+SKU0319,Moong Dal,Organic Tattva,Pulses,2 kg,128.87,Local Farm Network,Yellow split green gram
+SKU0320,Masoor Dal,Tata Sampann,Pulses,5 kg,117.07,Metro Supply Co,Red lentils
+SKU0321,Chana Dal,24 Mantra,Pulses,200 g,98.21,SouthMart Foods,Split Bengal gram
+SKU0322,Urad Dal,Fortune,Pulses,5 kg,178.70,FreshKart Wholesale,Black gram split
+SKU0323,Sunflower Oil,Fortune,Edible Oils,1 L,185.79,Local Farm Network,Refined sunflower cooking oil
+SKU0324,Groundnut Oil,Thela Select,Edible Oils,200 g,242.84,Metro Supply Co,Peanut cooking oil
+SKU0325,Rice Bran Oil,Gold Winner,Edible Oils,500 g,137.20,SouthMart Foods,Refined rice bran oil
+SKU0326,Mustard Oil,Freedom,Edible Oils,1 L,195.55,SouthMart Foods,Kachi ghani mustard oil
+SKU0327,Turmeric Powder,Everest,Spices,100 g,50.46,Deccan Distributors,Haldi powder
+SKU0328,Red Chilli Powder,Everest,Spices,100 g,57.42,SouthMart Foods,Hot red chilli powder
+SKU0329,Coriander Powder,MDH,Spices,100 g,48.33,Metro Supply Co,Dhaniya powder
+SKU0330,Garam Masala,Eastern,Spices,100 g,82.21,Metro Supply Co,Mixed Indian spice blend
+SKU0331,Tomato,Thela Fresh,Fruits & Vegetables,500 g,35.48,FreshKart Wholesale,Fresh red tomatoes
+SKU0332,Onion,Local Harvest,Fruits & Vegetables,1 kg,51.09,SouthMart Foods,Fresh onions
+SKU0333,Potato,Thela Fresh,Fruits & Vegetables,1 kg,37.40,FreshKart Wholesale,Fresh potatoes
+SKU0334,Brinjal,Thela Fresh,Fruits & Vegetables,500 g,28.81,Metro Supply Co,Eggplant vankaya
+SKU0335,Bottle Gourd,Farm Fresh,Fruits & Vegetables,1 pc,32.26,SouthMart Foods,Fresh lauki sorakaya
+SKU0336,Drumstick,Thela Fresh,Fruits & Vegetables,250 g,55.67,Metro Supply Co,Fresh munagakaya
+SKU0337,Banana,Local Harvest,Fruits & Vegetables,6 pcs,48.65,FreshKart Wholesale,Fresh ripe bananas
+SKU0338,Apple,Local Harvest,Fruits & Vegetables,1 kg,183.77,Local Farm Network,Fresh apples
+SKU0339,Bread,Britannia,Bakery,400 g,46.50,Deccan Distributors,Sliced white sandwich bread
+SKU0340,Brown Bread,Harvest Gold,Bakery,400 g,62.86,Local Farm Network,Whole wheat sliced bread
+SKU0341,Rusk,Thela Fresh,Bakery,200 g,44.00,FreshKart Wholesale,Crispy tea rusk
+SKU0342,Toothpaste,Dove,Personal Care,150 g,134.22,FreshKart Wholesale,Fluoride daily toothpaste
+SKU0343,Bath Soap,Dove,Personal Care,100 g,45.30,FreshKart Wholesale,Moisturizing bathing soap
+SKU0344,Shampoo,Clinic Plus,Personal Care,180 ml,133.90,Metro Supply Co,Daily care shampoo
+SKU0345,Dishwash Gel,Surf Excel,Household,500 ml,151.02,SouthMart Foods,Dish cleaning liquid
+SKU0346,Detergent Powder,Vim,Household,1 kg,142.30,Local Farm Network,Laundry detergent powder
+SKU0347,Floor Cleaner,Surf Excel,Household,1 L,174.73,FreshKart Wholesale,Disinfectant floor cleaner
+SKU0348,Tea,Bru,Beverages,250 g,160.14,Local Farm Network,Black tea leaves
+SKU0349,Instant Coffee,Red Label,Beverages,100 g,215.50,Metro Supply Co,Instant coffee powder
+SKU0350,Packaged Drinking Water,Bru,Beverages,1 L,17.53,Local Farm Network,Packaged mineral water
+SKU0351,Milk,Heritage,Dairy,500 ml,29.76,Local Farm Network,"Fresh toned cow milk, value pack"
+SKU0352,Full Cream Milk,Amul,Dairy,1 L,64.94,SouthMart Foods,"Rich full cream dairy milk, value pack"
+SKU0353,Toned Milk,Milky Mist,Dairy,1 L,71.79,SouthMart Foods,"Daily toned milk, value pack"
+SKU0354,Buffalo Milk,Heritage,Dairy,500 ml,45.68,Local Farm Network,"Fresh buffalo milk, value pack"
+SKU0355,Chocolate Milk,Amul,Dairy,200 ml,33.65,SouthMart Foods,"Ready to drink flavoured milk, value pack"
+SKU0356,Flavoured Milk,Thela Fresh,Dairy,180 ml,32.97,Metro Supply Co,"Sweet flavoured dairy drink, value pack"
+SKU0357,Milk Powder,Godavari,Dairy,500 g,209.85,Deccan Distributors,"Dairy whitener and milk powder, value pack"
+SKU0358,Curd,Godavari,Dairy,500 g,32.14,Metro Supply Co,"Fresh set curd, value pack"
+SKU0359,Paneer,Heritage,Dairy,200 g,72.42,Metro Supply Co,"Fresh cottage cheese, value pack"
+SKU0360,Butter,Heritage,Dairy,100 g,52.02,Deccan Distributors,"Salted table butter, value pack"
+SKU0361,Butter,India Gate,Staples,100 g,122.89,FreshKart Wholesale,"Premium long grain rice, value pack"
+SKU0362,Sona Masoori Rice,Aashirvaad,Staples,5 kg,280.52,Metro Supply Co,"Everyday medium grain rice, value pack"
+SKU0363,Raw Rice,India Gate,Staples,5 kg,236.44,SouthMart Foods,"Daily cooking rice, value pack"
+SKU0364,Brown Rice,Thela Select,Staples,1 kg,120.51,SouthMart Foods,"Whole grain brown rice, value pack"
+SKU0365,Wheat Atta,Thela Select,Staples,5 kg,329.24,SouthMart Foods,"Whole wheat flour for chapati, value pack"
+SKU0366,Multigrain Atta,Aashirvaad,Staples,1 kg,118.78,SouthMart Foods,"Multigrain wheat flour, value pack"
+SKU0367,Maida,Aashirvaad,Staples,1 kg,56.13,Deccan Distributors,"Refined wheat flour, value pack"
+SKU0368,Toor Dal,Fortune,Pulses,1 kg,183.93,Metro Supply Co,"Split pigeon peas kandi pappu, value pack"
+SKU0369,Moong Dal,24 Mantra,Pulses,1 kg,163.19,FreshKart Wholesale,"Yellow split green gram, value pack"
+SKU0370,Masoor Dal,Fortune,Pulses,1 kg,146.34,Metro Supply Co,"Red lentils, value pack"
+SKU0371,Chana Dal,Organic Tattva,Pulses,1 kg,77.22,Deccan Distributors,"Split Bengal gram, value pack"
+SKU0372,Urad Dal,Fortune,Pulses,1 kg,158.83,SouthMart Foods,"Black gram split, value pack"
+SKU0373,Sunflower Oil,Gold Winner,Edible Oils,1 L,141.63,FreshKart Wholesale,"Refined sunflower cooking oil, value pack"
+SKU0374,Groundnut Oil,Fortune,Edible Oils,1 L,237.96,Deccan Distributors,"Peanut cooking oil, value pack"
+SKU0375,Rice Bran Oil,Fortune,Edible Oils,1 L,159.44,FreshKart Wholesale,"Refined rice bran oil, value pack"
+SKU0376,Mustard Oil,Fortune,Edible Oils,1 L,179.09,FreshKart Wholesale,"Kachi ghani mustard oil, value pack"
+SKU0377,Turmeric Powder,Thela Select,Spices,100 g,49.76,Local Farm Network,"Haldi powder, value pack"
+SKU0378,Red Chilli Powder,Everest,Spices,100 g,47.03,Deccan Distributors,"Hot red chilli powder, value pack"
+SKU0379,Coriander Powder,Everest,Spices,100 g,35.71,Deccan Distributors,"Dhaniya powder, value pack"
+SKU0380,Garam Masala,Everest,Spices,100 g,73.83,Local Farm Network,"Mixed Indian spice blend, value pack"
+SKU0381,Tomato,Thela Fresh,Fruits & Vegetables,500 g,29.35,FreshKart Wholesale,"Fresh red tomatoes, value pack"
+SKU0382,Onion,Local Harvest,Fruits & Vegetables,1 kg,53.87,Deccan Distributors,"Fresh onions, value pack"
+SKU0383,Potato,Farm Fresh,Fruits & Vegetables,1 kg,40.63,Deccan Distributors,"Fresh potatoes, value pack"
+SKU0384,Brinjal,Local Harvest,Fruits & Vegetables,500 g,37.10,FreshKart Wholesale,"Eggplant vankaya, value pack"
+SKU0385,Bottle Gourd,Farm Fresh,Fruits & Vegetables,1 pc,38.51,Local Farm Network,"Fresh lauki sorakaya, value pack"
+SKU0386,Drumstick,Thela Fresh,Fruits & Vegetables,250 g,46.19,Deccan Distributors,"Fresh munagakaya, value pack"
+SKU0387,Banana,Thela Fresh,Fruits & Vegetables,6 pcs,60.70,Deccan Distributors,"Fresh ripe bananas, value pack"
+SKU0388,Apple,Thela Fresh,Fruits & Vegetables,1 kg,198.18,Deccan Distributors,"Fresh apples, value pack"
+SKU0389,Bread,Harvest Gold,Bakery,400 g,52.13,Metro Supply Co,"Sliced white sandwich bread, value pack"
+SKU0390,Brown Bread,Thela Fresh,Bakery,400 g,51.58,Deccan Distributors,"Whole wheat sliced bread, value pack"
+SKU0391,Rusk,Thela Fresh,Bakery,200 g,41.41,SouthMart Foods,"Crispy tea rusk, value pack"
+SKU0392,Toothpaste,Clinic Plus,Personal Care,150 g,99.42,SouthMart Foods,"Fluoride daily toothpaste, value pack"
+SKU0393,Bath Soap,Lifebuoy,Personal Care,100 g,49.95,Deccan Distributors,"Moisturizing bathing soap, value pack"
+SKU0394,Shampoo,Dove,Personal Care,180 ml,171.86,Metro Supply Co,"Daily care shampoo, value pack"
+SKU0395,Dishwash Gel,Vim,Household,500 ml,105.51,SouthMart Foods,"Dish cleaning liquid, value pack"
+SKU0396,Detergent Powder,Lizol,Household,1 kg,104.37,FreshKart Wholesale,"Laundry detergent powder, value pack"
+SKU0397,Floor Cleaner,Surf Excel,Household,1 L,155.53,Local Farm Network,"Disinfectant floor cleaner, value pack"
+SKU0398,Tea,Bru,Beverages,250 g,173.24,Deccan Distributors,"Black tea leaves, value pack"
+SKU0399,Instant Coffee,Coca-Cola,Beverages,100 g,189.39,Local Farm Network,"Instant coffee powder, value pack"
+SKU0400,Packaged Drinking Water,Coca-Cola,Beverages,1 L,25.05,FreshKart Wholesale,"Packaged mineral water, value pack"
+SKU0401,Milk Premium,Thela Fresh,Dairy,500 ml,33.42,FreshKart Wholesale,Fresh toned cow milk
+SKU0402,Full Cream Milk Premium,Milky Mist,Dairy,1 L,71.40,Metro Supply Co,Rich full cream dairy milk
+SKU0403,Toned Milk Premium,Heritage,Dairy,1 L,70.86,Deccan Distributors,Daily toned milk
+SKU0404,Buffalo Milk Premium,Godavari,Dairy,500 ml,37.88,FreshKart Wholesale,Fresh buffalo milk
+SKU0405,Chocolate Milk Premium,Thela Fresh,Dairy,200 ml,28.09,Metro Supply Co,Ready to drink flavoured milk
+SKU0406,Flavoured Milk Premium,Godavari,Dairy,180 ml,35.27,FreshKart Wholesale,Sweet flavoured dairy drink
+SKU0407,Milk Powder Premium,Milky Mist,Dairy,500 g,286.47,Deccan Distributors,Dairy whitener and milk powder
+SKU0408,Curd Premium,Amul,Dairy,500 g,42.75,SouthMart Foods,Fresh set curd
+SKU0409,Paneer Premium,Heritage,Dairy,200 g,74.90,Local Farm Network,Fresh cottage cheese
+SKU0410,Butter Premium,Godavari,Dairy,100 g,52.11,Local Farm Network,Salted table butter
+SKU0411,Basmati Rice Premium,Daawat,Staples,1 kg,147.28,Deccan Distributors,Premium long grain rice
+SKU0412,Sona Masoori Rice Premium,Daawat,Staples,5 kg,281.49,SouthMart Foods,Everyday medium grain rice
+SKU0413,Raw Rice Premium,Daawat,Staples,5 kg,317.64,Local Farm Network,Daily cooking rice
+SKU0414,Brown Rice Premium,Thela Select,Staples,1 kg,126.00,Deccan Distributors,Whole grain brown rice
+SKU0415,Wheat Atta Premium,India Gate,Staples,5 kg,335.56,Metro Supply Co,Whole wheat flour for chapati
+SKU0416,Multigrain Atta Premium,Thela Select,Staples,1 kg,114.64,Metro Supply Co,Multigrain wheat flour
+SKU0417,Maida Premium,India Gate,Staples,1 kg,51.23,Deccan Distributors,Refined wheat flour
+SKU0418,Toor Dal Premium,Fortune,Pulses,1 kg,191.13,Local Farm Network,Split pigeon peas kandi pappu
+SKU0419,Moong Dal Premium,Tata Sampann,Pulses,1 kg,142.99,Deccan Distributors,Yellow split green gram
+SKU0420,Masoor Dal Premium,Fortune,Pulses,1 kg,134.15,Metro Supply Co,Red lentils
+SKU0421,Chana Dal Premium,Fortune,Pulses,1 kg,78.95,Deccan Distributors,Split Bengal gram
+SKU0422,Urad Dal Premium,Fortune,Pulses,1 kg,149.04,FreshKart Wholesale,Black gram split
+SKU0423,Sunflower Oil Premium,Saffola,Edible Oils,1 L,123.24,FreshKart Wholesale,Refined sunflower cooking oil
+SKU0424,Groundnut Oil Premium,Gold Winner,Edible Oils,1 L,223.45,SouthMart Foods,Peanut cooking oil
+SKU0425,Rice Bran Oil Premium,Saffola,Edible Oils,1 L,201.68,FreshKart Wholesale,Refined rice bran oil
+SKU0426,Mustard Oil Premium,Freedom,Edible Oils,1 L,205.44,Local Farm Network,Kachi ghani mustard oil
+SKU0427,Turmeric Powder Premium,Thela Select,Spices,100 g,48.68,Local Farm Network,Haldi powder
+SKU0428,Red Chilli Powder Premium,Aachi,Spices,100 g,68.47,SouthMart Foods,Hot red chilli powder
+SKU0429,Coriander Powder Premium,Aachi,Spices,100 g,42.95,SouthMart Foods,Dhaniya powder
+SKU0430,Garam Masala Premium,Eastern,Spices,100 g,84.94,Deccan Distributors,Mixed Indian spice blend
+SKU0431,Tomato Premium,Farm Fresh,Fruits & Vegetables,500 g,26.78,Deccan Distributors,Fresh red tomatoes
+SKU0432,Onion Premium,Farm Fresh,Fruits & Vegetables,1 kg,34.81,Local Farm Network,Fresh onions
+SKU0433,Potato Premium,Thela Fresh,Fruits & Vegetables,1 kg,42.44,SouthMart Foods,Fresh potatoes
+SKU0434,Brinjal Premium,Thela Fresh,Fruits & Vegetables,500 g,37.12,SouthMart Foods,Eggplant vankaya
+SKU0435,Bottle Gourd Premium,Thela Fresh,Fruits & Vegetables,1 pc,44.72,Metro Supply Co,Fresh lauki sorakaya
+SKU0436,Drumstick Premium,Farm Fresh,Fruits & Vegetables,250 g,50.30,Local Farm Network,Fresh munagakaya
+SKU0437,Banana Premium,Farm Fresh,Fruits & Vegetables,6 pcs,61.95,FreshKart Wholesale,Fresh ripe bananas
+SKU0438,Apple Premium,Local Harvest,Fruits & Vegetables,1 kg,198.17,Deccan Distributors,Fresh apples
+SKU0439,Bread Premium,Modern,Bakery,400 g,54.26,SouthMart Foods,Sliced white sandwich bread
+SKU0440,Brown Bread Premium,Britannia,Bakery,400 g,39.98,Metro Supply Co,Whole wheat sliced bread
+SKU0441,Rusk Premium,Thela Fresh,Bakery,200 g,46.34,SouthMart Foods,Crispy tea rusk
+SKU0442,Toothpaste Premium,Pears,Personal Care,150 g,135.76,FreshKart Wholesale,Fluoride daily toothpaste
+SKU0443,Bath Soap Premium,Clinic Plus,Personal Care,100 g,38.77,SouthMart Foods,Moisturizing bathing soap
+SKU0444,Shampoo Premium,Lifebuoy,Personal Care,180 ml,130.47,Local Farm Network,Daily care shampoo
+SKU0445,Dishwash Gel Premium,Harpic,Household,500 ml,119.67,FreshKart Wholesale,Dish cleaning liquid
+SKU0446,Detergent Powder Premium,Harpic,Household,1 kg,106.46,Local Farm Network,Laundry detergent powder
+SKU0447,Floor Cleaner Premium,Tide,Household,1 L,148.18,Metro Supply Co,Disinfectant floor cleaner
+SKU0448,Tea Premium,Red Label,Beverages,250 g,181.67,SouthMart Foods,Black tea leaves
+SKU0449,Instant Coffee Premium,Nescafe,Beverages,100 g,194.07,Local Farm Network,Instant coffee powder
+SKU0450,Packaged Drinking Water Premium,Nescafe,Beverages,1 L,26.04,SouthMart Foods,Packaged mineral water
+SKU0451,Milk,Godavari,Dairy,500 ml,33.64,Metro Supply Co,Fresh toned cow milk
+SKU0452,Full Cream Milk,Amul,Dairy,1 L,89.13,Local Farm Network,Rich full cream dairy milk
+SKU0453,Toned Milk,Milky Mist,Dairy,1 L,65.32,Local Farm Network,Daily toned milk
+SKU0454,Buffalo Milk,Heritage,Dairy,500 ml,41.69,SouthMart Foods,Fresh buffalo milk
+SKU0455,Chocolate Milk,Heritage,Dairy,200 ml,32.53,Local Farm Network,Ready to drink flavoured milk
+SKU0456,Flavoured Milk,Godavari,Dairy,180 ml,31.90,FreshKart Wholesale,Sweet flavoured dairy drink
+SKU0457,Milk Powder,Heritage,Dairy,500 g,238.04,Metro Supply Co,Dairy whitener and milk powder
+SKU0458,Curd,Thela Fresh,Dairy,500 g,46.70,Deccan Distributors,Fresh set curd
+SKU0459,Paneer,Heritage,Dairy,200 g,91.83,Local Farm Network,Fresh cottage cheese
+SKU0460,Butter,Thela Fresh,Dairy,100 g,49.92,Local Farm Network,Salted table butter
+SKU0461,Basmati Rice,Thela Select,Staples,1 kg,130.94,Local Farm Network,Premium long grain rice
+SKU0462,Sona Masoori Rice,Daawat,Staples,5 kg,400.37,SouthMart Foods,Everyday medium grain rice
+SKU0463,Raw Rice,Aashirvaad,Staples,5 kg,284.22,Local Farm Network,Daily cooking rice
+SKU0464,Brown Rice,Daawat,Staples,1 kg,86.33,Local Farm Network,Whole grain brown rice
+SKU0465,Wheat Atta,Fortune,Staples,5 kg,348.25,SouthMart Foods,Whole wheat flour for chapati
+SKU0466,Multigrain Atta,Daawat,Staples,1 kg,105.81,Metro Supply Co,Multigrain wheat flour
+SKU0467,Maida,Thela Select,Staples,1 kg,61.28,SouthMart Foods,Refined wheat flour
+SKU0468,Toor Dal,Organic Tattva,Pulses,1 kg,164.51,Deccan Distributors,Split pigeon peas kandi pappu
+SKU0469,Moong Dal,24 Mantra,Pulses,1 kg,145.23,Metro Supply Co,Yellow split green gram
+SKU0470,Masoor Dal,24 Mantra,Pulses,1 kg,132.61,SouthMart Foods,Red lentils
+SKU0471,Chana Dal,Tata Sampann,Pulses,1 kg,99.56,Deccan Distributors,Split Bengal gram
+SKU0472,Urad Dal,Organic Tattva,Pulses,1 kg,141.71,Deccan Distributors,Black gram split
+SKU0473,Sunflower Oil,Freedom,Edible Oils,1 L,171.87,FreshKart Wholesale,Refined sunflower cooking oil
+SKU0474,Groundnut Oil,Gold Winner,Edible Oils,1 L,170.40,Deccan Distributors,Peanut cooking oil
+SKU0475,Rice Bran Oil,Thela Select,Edible Oils,1 L,129.12,FreshKart Wholesale,Refined rice bran oil
+SKU0476,Mustard Oil,Thela Select,Edible Oils,1 L,141.81,SouthMart Foods,Kachi ghani mustard oil
+SKU0477,Turmeric Powder,Aachi,Spices,100 g,40.42,Deccan Distributors,Haldi powder
+SKU0478,Red Chilli Powder,Thela Select,Spices,100 g,53.22,FreshKart Wholesale,Hot red chilli powder
+SKU0479,Coriander Powder,Everest,Spices,100 g,42.95,Local Farm Network,Dhaniya powder
+SKU0480,Garam Masala,Everest,Spices,100 g,67.48,Local Farm Network,Mixed Indian spice blend
+SKU0481,Tomato,Thela Fresh,Fruits & Vegetables,500 g,24.33,Local Farm Network,Fresh red tomatoes
+SKU0482,Onion,Farm Fresh,Fruits & Vegetables,1 kg,34.52,Local Farm Network,Fresh onions
+SKU0483,Potato,Farm Fresh,Fruits & Vegetables,1 kg,42.77,Local Farm Network,Fresh potatoes
+SKU0484,Brinjal,Local Harvest,Fruits & Vegetables,500 g,31.22,SouthMart Foods,Eggplant vankaya
+SKU0485,Bottle Gourd,Thela Fresh,Fruits & Vegetables,1 pc,49.08,Local Farm Network,Fresh lauki sorakaya
+SKU0486,Drumstick,Local Harvest,Fruits & Vegetables,250 g,53.03,Metro Supply Co,Fresh munagakaya
+SKU0487,Banana,Local Harvest,Fruits & Vegetables,6 pcs,48.91,FreshKart Wholesale,Fresh ripe bananas
+SKU0488,Apple,Farm Fresh,Fruits & Vegetables,1 kg,205.85,Deccan Distributors,Fresh apples
+SKU0489,Bread,Harvest Gold,Bakery,400 g,53.42,FreshKart Wholesale,Sliced white sandwich bread
+SKU0490,Brown Bread,Britannia,Bakery,400 g,50.30,Metro Supply Co,Whole wheat sliced bread
+SKU0491,Rusk,Britannia,Bakery,200 g,38.46,Metro Supply Co,Crispy tea rusk
+SKU0492,Toothpaste,Lifebuoy,Personal Care,150 g,96.36,SouthMart Foods,Fluoride daily toothpaste
+SKU0493,Bath Soap,Clinic Plus,Personal Care,100 g,33.63,Deccan Distributors,Moisturizing bathing soap
+SKU0494,Shampoo,Sunsilk,Personal Care,180 ml,155.53,Local Farm Network,Daily care shampoo
+SKU0495,Dishwash Gel,Surf Excel,Household,500 ml,151.43,Local Farm Network,Dish cleaning liquid
+SKU0496,Detergent Powder,Harpic,Household,1 kg,159.86,Deccan Distributors,Laundry detergent powder
+SKU0497,Floor Cleaner,Harpic,Household,1 L,151.03,SouthMart Foods,Disinfectant floor cleaner
+SKU0498,Tea,Red Label,Beverages,250 g,134.88,Local Farm Network,Black tea leaves
+SKU0499,Instant Coffee,Tata Tea,Beverages,100 g,231.75,FreshKart Wholesale,Instant coffee powder
+SKU0500,Packaged Drinking Water,Red Label,Beverages,1 L,19.15,SouthMart Foods,Packaged mineral water
+SKU0501,Milk,Thela Fresh,Dairy,500 ml,26.30,Deccan Distributors,Fresh toned cow milk
+SKU0502,Full Cream Milk,Thela Fresh,Dairy,1 L,84.26,Deccan Distributors,Rich full cream dairy milk
+SKU0503,Toned Milk,Heritage,Dairy,1 L,57.10,Metro Supply Co,Daily toned milk
+SKU0504,Buffalo Milk,Thela Fresh,Dairy,500 ml,34.45,Metro Supply Co,Fresh buffalo milk
+SKU0505,Chocolate Milk,Heritage,Dairy,200 ml,39.04,Local Farm Network,Ready to drink flavoured milk
+SKU0506,Flavoured Milk,Thela Fresh,Dairy,180 ml,32.10,Local Farm Network,Sweet flavoured dairy drink
+SKU0507,Milk Powder,Heritage,Dairy,500 g,262.32,Metro Supply Co,Dairy whitener and milk powder
+SKU0508,Curd,Godavari,Dairy,500 g,43.10,Deccan Distributors,Fresh set curd
+SKU0509,Paneer,Amul,Dairy,200 g,106.14,Deccan Distributors,Fresh cottage cheese
+SKU0510,Butter,Heritage,Dairy,100 g,50.24,Local Farm Network,Salted table butter
+SKU0511,Basmati Rice,Thela Select,Staples,1 kg,130.04,Deccan Distributors,Premium long grain rice
+SKU0512,Sona Masoori Rice,Fortune,Staples,5 kg,272.16,Deccan Distributors,Everyday medium grain rice
+SKU0513,Raw Rice,India Gate,Staples,5 kg,235.20,FreshKart Wholesale,Daily cooking rice
+SKU0514,Brown Rice,Thela Select,Staples,1 kg,116.00,SouthMart Foods,Whole grain brown rice
+SKU0515,Wheat Atta,India Gate,Staples,5 kg,271.96,SouthMart Foods,Whole wheat flour for chapati
+SKU0516,Multigrain Atta,Aashirvaad,Staples,1 kg,88.76,Deccan Distributors,Multigrain wheat flour
+SKU0517,Maida,Daawat,Staples,1 kg,39.36,Local Farm Network,Refined wheat flour
+SKU0518,Toor Dal,Thela Select,Pulses,1 kg,142.75,FreshKart Wholesale,Split pigeon peas kandi pappu
+SKU0519,Moong Dal,Tata Sampann,Pulses,1 kg,177.95,SouthMart Foods,Yellow split green gram
+SKU0520,Masoor Dal,Tata Sampann,Pulses,1 kg,111.15,Metro Supply Co,Red lentils
+SKU0521,Chana Dal,Organic Tattva,Pulses,1 kg,118.68,SouthMart Foods,Split Bengal gram
+SKU0522,Urad Dal,Fortune,Pulses,1 kg,130.92,Metro Supply Co,Black gram split
+SKU0523,Sunflower Oil,Saffola,Edible Oils,1 L,174.67,SouthMart Foods,Refined sunflower cooking oil
+SKU0524,Groundnut Oil,Saffola,Edible Oils,1 L,211.09,Local Farm Network,Peanut cooking oil
+SKU0525,Rice Bran Oil,Freedom,Edible Oils,1 L,138.59,SouthMart Foods,Refined rice bran oil
+SKU0526,Mustard Oil,Gold Winner,Edible Oils,1 L,150.29,Local Farm Network,Kachi ghani mustard oil
+SKU0527,Turmeric Powder,MDH,Spices,100 g,55.35,Local Farm Network,Haldi powder
+SKU0528,Red Chilli Powder,Aachi,Spices,100 g,66.97,Local Farm Network,Hot red chilli powder
+SKU0529,Coriander Powder,Thela Select,Spices,100 g,36.26,Deccan Distributors,Dhaniya powder
+SKU0530,Garam Masala,Everest,Spices,100 g,89.24,Deccan Distributors,Mixed Indian spice blend
+SKU0531,Tomato,Local Harvest,Fruits & Vegetables,500 g,25.25,FreshKart Wholesale,Fresh red tomatoes
+SKU0532,Onion,Thela Fresh,Fruits & Vegetables,1 kg,36.39,Deccan Distributors,Fresh onions
+SKU0533,Potato,Local Harvest,Fruits & Vegetables,1 kg,37.68,SouthMart Foods,Fresh potatoes
+SKU0534,Brinjal,Local Harvest,Fruits & Vegetables,500 g,32.69,FreshKart Wholesale,Eggplant vankaya
+SKU0535,Bottle Gourd,Local Harvest,Fruits & Vegetables,1 pc,45.76,FreshKart Wholesale,Fresh lauki sorakaya
+SKU0536,Drumstick,Thela Fresh,Fruits & Vegetables,250 g,46.28,Metro Supply Co,Fresh munagakaya
+SKU0537,Banana,Farm Fresh,Fruits & Vegetables,6 pcs,60.72,Deccan Distributors,Fresh ripe bananas
+SKU0538,Apple,Thela Fresh,Fruits & Vegetables,1 kg,161.86,Local Farm Network,Fresh apples
+SKU0539,Bread,Thela Fresh,Bakery,400 g,46.30,FreshKart Wholesale,Sliced white sandwich bread
+SKU0540,Brown Bread,Harvest Gold,Bakery,400 g,54.10,Metro Supply Co,Whole wheat sliced bread
+SKU0541,Rusk,Thela Fresh,Bakery,200 g,34.06,SouthMart Foods,Crispy tea rusk
+SKU0542,Toothpaste,Sunsilk,Personal Care,150 g,108.08,Metro Supply Co,Fluoride daily toothpaste
+SKU0543,Bath Soap,Lifebuoy,Personal Care,100 g,38.65,Metro Supply Co,Moisturizing bathing soap
+SKU0544,Shampoo,Sunsilk,Personal Care,180 ml,147.81,FreshKart Wholesale,Daily care shampoo
+SKU0545,Dishwash Gel,Tide,Household,500 ml,124.84,SouthMart Foods,Dish cleaning liquid
+SKU0546,Detergent Powder,Harpic,Household,1 kg,106.72,FreshKart Wholesale,Laundry detergent powder
+SKU0547,Floor Cleaner,Harpic,Household,1 L,186.00,SouthMart Foods,Disinfectant floor cleaner
+SKU0548,Tea,Tata Tea,Beverages,250 g,179.20,FreshKart Wholesale,Black tea leaves
+SKU0549,Instant Coffee,Bru,Beverages,100 g,206.07,FreshKart Wholesale,Instant coffee powder
+SKU0550,Packaged Drinking Water,Tata Tea,Beverages,1 L,25.24,Local Farm Network,Packaged mineral water
+SKU0551,Milk,Godavari,Dairy,1 L,41.12,SouthMart Foods,Fresh toned cow milk
+SKU0552,Full Cream Milk,Thela Fresh,Dairy,200 g,72.31,Local Farm Network,Rich full cream dairy milk
+SKU0553,Toned Milk,Milky Mist,Dairy,1 kg,56.70,Local Farm Network,Daily toned milk
+SKU0554,Buffalo Milk,Amul,Dairy,1 L,46.11,Metro Supply Co,Fresh buffalo milk
+SKU0555,Chocolate Milk,Milky Mist,Dairy,5 kg,30.34,SouthMart Foods,Ready to drink flavoured milk
+SKU0556,Flavoured Milk,Godavari,Dairy,1 kg,30.77,Deccan Distributors,Sweet flavoured dairy drink
+SKU0557,Milk Powder,Thela Fresh,Dairy,2 kg,249.77,FreshKart Wholesale,Dairy whitener and milk powder
+SKU0558,Curd,Milky Mist,Dairy,2 kg,46.24,Deccan Distributors,Fresh set curd
+SKU0559,Paneer,Amul,Dairy,500 g,69.97,Deccan Distributors,Fresh cottage cheese
+SKU0560,Butter,Heritage,Dairy,1 kg,53.62,Metro Supply Co,Salted table butter
+SKU0561,Basmati Rice,India Gate,Staples,1 L,120.18,Local Farm Network,Premium long grain rice
+SKU0562,Sona Masoori Rice,Aashirvaad,Staples,1 L,347.36,Metro Supply Co,Everyday medium grain rice
+SKU0563,Raw Rice,India Gate,Staples,1 L,314.42,Local Farm Network,Daily cooking rice
+SKU0564,Brown Rice,India Gate,Staples,500 g,132.81,FreshKart Wholesale,Whole grain brown rice
+SKU0565,Wheat Atta,Daawat,Staples,1 L,257.50,Local Farm Network,Whole wheat flour for chapati
+SKU0566,Multigrain Atta,India Gate,Staples,200 g,110.37,SouthMart Foods,Multigrain wheat flour
+SKU0567,Maida,Fortune,Staples,500 g,46.78,Metro Supply Co,Refined wheat flour
+SKU0568,Toor Dal,24 Mantra,Pulses,5 kg,194.55,Metro Supply Co,Split pigeon peas kandi pappu
+SKU0569,Moong Dal,Fortune,Pulses,1 L,115.11,SouthMart Foods,Yellow split green gram
+SKU0570,Masoor Dal,Tata Sampann,Pulses,500 g,96.36,SouthMart Foods,Red lentils
+SKU0571,Chana Dal,24 Mantra,Pulses,1 kg,76.07,SouthMart Foods,Split Bengal gram
+SKU0572,Urad Dal,Tata Sampann,Pulses,1 L,147.07,FreshKart Wholesale,Black gram split
+SKU0573,Sunflower Oil,Saffola,Edible Oils,500 g,172.87,SouthMart Foods,Refined sunflower cooking oil
+SKU0574,Groundnut Oil,Thela Select,Edible Oils,1 L,243.93,Local Farm Network,Peanut cooking oil
+SKU0575,Rice Bran Oil,Freedom,Edible Oils,1 L,191.52,SouthMart Foods,Refined rice bran oil
+SKU0576,Mustard Oil,Saffola,Edible Oils,2 kg,168.92,Deccan Distributors,Kachi ghani mustard oil
+SKU0577,Turmeric Powder,Eastern,Spices,100 g,54.81,Deccan Distributors,Haldi powder
+SKU0578,Red Chilli Powder,Aachi,Spices,100 g,55.92,FreshKart Wholesale,Hot red chilli powder
+SKU0579,Coriander Powder,Aachi,Spices,100 g,31.38,Local Farm Network,Dhaniya powder
+SKU0580,Garam Masala,Thela Select,Spices,100 g,81.41,Local Farm Network,Mixed Indian spice blend
+SKU0581,Tomato,Farm Fresh,Fruits & Vegetables,500 g,30.87,Metro Supply Co,Fresh red tomatoes
+SKU0582,Onion,Local Harvest,Fruits & Vegetables,1 kg,45.78,Metro Supply Co,Fresh onions
+SKU0583,Potato,Thela Fresh,Fruits & Vegetables,1 kg,46.08,Metro Supply Co,Fresh potatoes
+SKU0584,Brinjal,Thela Fresh,Fruits & Vegetables,500 g,30.78,FreshKart Wholesale,Eggplant vankaya
+SKU0585,Bottle Gourd,Local Harvest,Fruits & Vegetables,1 pc,36.14,SouthMart Foods,Fresh lauki sorakaya
+SKU0586,Drumstick,Farm Fresh,Fruits & Vegetables,250 g,39.19,FreshKart Wholesale,Fresh munagakaya
+SKU0587,Banana,Local Harvest,Fruits & Vegetables,6 pcs,45.50,SouthMart Foods,Fresh ripe bananas
+SKU0588,Apple,Farm Fresh,Fruits & Vegetables,1 kg,178.52,Metro Supply Co,Fresh apples
+SKU0589,Bread,Thela Fresh,Bakery,400 g,51.56,SouthMart Foods,Sliced white sandwich bread
+SKU0590,Brown Bread,Harvest Gold,Bakery,400 g,43.24,Deccan Distributors,Whole wheat sliced bread
+SKU0591,Rusk,Modern,Bakery,200 g,48.22,Metro Supply Co,Crispy tea rusk
+SKU0592,Toothpaste,Dove,Personal Care,150 g,91.09,Deccan Distributors,Fluoride daily toothpaste
+SKU0593,Bath Soap,Clinic Plus,Personal Care,100 g,37.40,FreshKart Wholesale,Moisturizing bathing soap
+SKU0594,Shampoo,Sunsilk,Personal Care,180 ml,155.61,Local Farm Network,Daily care shampoo
+SKU0595,Dishwash Gel,Tide,Household,500 ml,129.93,Deccan Distributors,Dish cleaning liquid
+SKU0596,Detergent Powder,Vim,Household,1 kg,116.18,Local Farm Network,Laundry detergent powder
+SKU0597,Floor Cleaner,Harpic,Household,1 L,194.32,SouthMart Foods,Disinfectant floor cleaner
+SKU0598,Tea,Bru,Beverages,250 g,152.57,SouthMart Foods,Black tea leaves
+SKU0599,Instant Coffee,Red Label,Beverages,100 g,221.19,FreshKart Wholesale,Instant coffee powder
+SKU0600,Packaged Drinking Water,Coca-Cola,Beverages,1 L,21.62,Deccan Distributors,Packaged mineral water
+SKU0601,Milk,Thela Fresh,Dairy,500 ml,39.93,Local Farm Network,"Fresh toned cow milk, value pack"
+SKU0602,Full Cream Milk,Milky Mist,Dairy,1 L,72.54,Deccan Distributors,"Rich full cream dairy milk, value pack"
+SKU0603,Toned Milk,Godavari,Dairy,1 L,60.66,Metro Supply Co,"Daily toned milk, value pack"
+SKU0604,Buffalo Milk,Thela Fresh,Dairy,500 ml,40.77,Local Farm Network,"Fresh buffalo milk, value pack"
+SKU0605,Chocolate Milk,Amul,Dairy,200 ml,37.01,Deccan Distributors,"Ready to drink flavoured milk, value pack"
+SKU0606,Flavoured Milk,Milky Mist,Dairy,180 ml,23.19,Local Farm Network,"Sweet flavoured dairy drink, value pack"
+SKU0607,Milk Powder,Godavari,Dairy,500 g,237.03,SouthMart Foods,"Dairy whitener and milk powder, value pack"
+SKU0608,Curd,Milky Mist,Dairy,500 g,48.48,FreshKart Wholesale,"Fresh set curd, value pack"
+SKU0609,Paneer,Milky Mist,Dairy,200 g,81.97,SouthMart Foods,"Fresh cottage cheese, value pack"
+SKU0610,Butter,Thela Fresh,Dairy,100 g,76.26,SouthMart Foods,"Salted table butter, value pack"
+SKU0611,Basmati Rice,Daawat,Staples,1 kg,141.69,Deccan Distributors,"Premium long grain rice, value pack"
+SKU0612,Sona Masoori Rice,Thela Select,Staples,5 kg,338.83,Local Farm Network,"Everyday medium grain rice, value pack"
+SKU0613,Raw Rice,Aashirvaad,Staples,5 kg,272.38,SouthMart Foods,"Daily cooking rice, value pack"
+SKU0614,Brown Rice,Thela Select,Staples,1 kg,134.94,FreshKart Wholesale,"Whole grain brown rice, value pack"
+SKU0615,Wheat Atta,India Gate,Staples,5 kg,226.61,Metro Supply Co,"Whole wheat flour for chapati, value pack"
+SKU0616,Multigrain Atta,Aashirvaad,Staples,1 kg,90.92,Local Farm Network,"Multigrain wheat flour, value pack"
+SKU0617,Maida,Aashirvaad,Staples,1 kg,50.29,Metro Supply Co,"Refined wheat flour, value pack"
+SKU0618,Toor Dal,Fortune,Pulses,1 kg,212.72,Metro Supply Co,"Split pigeon peas kandi pappu, value pack"
+SKU0619,Moong Dal,Thela Select,Pulses,1 kg,153.90,Deccan Distributors,"Yellow split green gram, value pack"
+SKU0620,Masoor Dal,Fortune,Pulses,1 kg,130.44,Local Farm Network,"Red lentils, value pack"
+SKU0621,Chana Dal,Organic Tattva,Pulses,1 kg,118.63,FreshKart Wholesale,"Split Bengal gram, value pack"
+SKU0622,Urad Dal,Fortune,Pulses,1 kg,168.48,SouthMart Foods,"Black gram split, value pack"
+SKU0623,Sunflower Oil,Saffola,Edible Oils,1 L,181.07,SouthMart Foods,"Refined sunflower cooking oil, value pack"
+SKU0624,Groundnut Oil,Fortune,Edible Oils,1 L,194.10,SouthMart Foods,"Peanut cooking oil, value pack"
+SKU0625,Rice Bran Oil,Fortune,Edible Oils,1 L,180.80,Deccan Distributors,"Refined rice bran oil, value pack"
+SKU0626,Mustard Oil,Gold Winner,Edible Oils,1 L,167.12,FreshKart Wholesale,"Kachi ghani mustard oil, value pack"
+SKU0627,Turmeric Powder,Eastern,Spices,100 g,52.95,Metro Supply Co,"Haldi powder, value pack"
+SKU0628,Red Chilli Powder,Aachi,Spices,100 g,49.24,SouthMart Foods,"Hot red chilli powder, value pack"
+SKU0629,Coriander Powder,Everest,Spices,100 g,44.26,Local Farm Network,"Dhaniya powder, value pack"
+SKU0630,Garam Masala,MDH,Spices,100 g,83.31,Deccan Distributors,"Mixed Indian spice blend, value pack"
+SKU0631,Tomato,Farm Fresh,Fruits & Vegetables,500 g,25.10,Metro Supply Co,"Fresh red tomatoes, value pack"
+SKU0632,Onion,Farm Fresh,Fruits & Vegetables,1 kg,53.08,SouthMart Foods,"Fresh onions, value pack"
+SKU0633,Potato,Farm Fresh,Fruits & Vegetables,1 kg,41.90,FreshKart Wholesale,"Fresh potatoes, value pack"
+SKU0634,Brinjal,Farm Fresh,Fruits & Vegetables,500 g,28.22,FreshKart Wholesale,"Eggplant vankaya, value pack"
+SKU0635,Bottle Gourd,Local Harvest,Fruits & Vegetables,1 pc,40.69,Deccan Distributors,"Fresh lauki sorakaya, value pack"
+SKU0636,Drumstick,Thela Fresh,Fruits & Vegetables,250 g,50.34,SouthMart Foods,"Fresh munagakaya, value pack"
+SKU0637,Banana,Thela Fresh,Fruits & Vegetables,6 pcs,44.99,FreshKart Wholesale,"Fresh ripe bananas, value pack"
+SKU0638,Apple,Farm Fresh,Fruits & Vegetables,1 kg,170.76,FreshKart Wholesale,"Fresh apples, value pack"
+SKU0639,Bread,Harvest Gold,Bakery,400 g,36.51,Local Farm Network,"Sliced white sandwich bread, value pack"
+SKU0640,Brown Bread,Modern,Bakery,400 g,55.13,Metro Supply Co,"Whole wheat sliced bread, value pack"
+SKU0641,Rusk,Thela Fresh,Bakery,200 g,41.79,SouthMart Foods,"Crispy tea rusk, value pack"
+SKU0642,Toothpaste,Lifebuoy,Personal Care,150 g,100.83,FreshKart Wholesale,"Fluoride daily toothpaste, value pack"
+SKU0643,Bath Soap,Lifebuoy,Personal Care,100 g,50.04,FreshKart Wholesale,"Moisturizing bathing soap, value pack"
+SKU0644,Shampoo,Sunsilk,Personal Care,180 ml,170.24,Deccan Distributors,"Daily care shampoo, value pack"
+SKU0645,Dishwash Gel,Tide,Household,500 ml,144.18,Deccan Distributors,"Dish cleaning liquid, value pack"
+SKU0646,Detergent Powder,Lizol,Household,1 kg,140.85,Deccan Distributors,"Laundry detergent powder, value pack"
+SKU0647,Floor Cleaner,Tide,Household,1 L,136.46,Local Farm Network,"Disinfectant floor cleaner, value pack"
+SKU0648,Tea,Tata Tea,Beverages,250 g,160.04,Deccan Distributors,"Black tea leaves, value pack"
+SKU0649,Instant Coffee,Nescafe,Beverages,100 g,228.10,Metro Supply Co,"Instant coffee powder, value pack"
+SKU0650,Packaged Drinking Water,Bru,Beverages,1 L,23.00,FreshKart Wholesale,"Packaged mineral water, value pack"
+SKU0651,Milk Premium,Thela Fresh,Dairy,500 ml,37.81,Metro Supply Co,Fresh toned cow milk
+SKU0652,Full Cream Milk Premium,Godavari,Dairy,1 L,69.61,Local Farm Network,Rich full cream dairy milk
+SKU0653,Toned Milk Premium,Thela Fresh,Dairy,1 L,52.16,FreshKart Wholesale,Daily toned milk
+SKU0654,Buffalo Milk Premium,Godavari,Dairy,500 ml,46.92,SouthMart Foods,Fresh buffalo milk
+SKU0655,Chocolate Milk Premium,Milky Mist,Dairy,200 ml,33.74,Local Farm Network,Ready to drink flavoured milk
+SKU0656,Flavoured Milk Premium,Thela Fresh,Dairy,180 ml,26.12,Deccan Distributors,Sweet flavoured dairy drink
+SKU0657,Milk Powder Premium,Heritage,Dairy,500 g,221.98,FreshKart Wholesale,Dairy whitener and milk powder
+SKU0658,Curd Premium,Amul,Dairy,500 g,37.48,Metro Supply Co,Fresh set curd
+SKU0659,Paneer Premium,Godavari,Dairy,200 g,95.74,FreshKart Wholesale,Fresh cottage cheese
+SKU0660,Butter Premium,Godavari,Dairy,100 g,50.73,Local Farm Network,Salted table butter
+SKU0661,Basmati Rice Premium,Fortune,Staples,1 kg,140.05,Metro Supply Co,Premium long grain rice
+SKU0662,Sona Masoori Rice Premium,India Gate,Staples,5 kg,281.97,Local Farm Network,Everyday medium grain rice
+SKU0663,Raw Rice Premium,India Gate,Staples,5 kg,370.77,Local Farm Network,Daily cooking rice
+SKU0664,Brown Rice Premium,India Gate,Staples,1 kg,99.01,Metro Supply Co,Whole grain brown rice
+SKU0665,Wheat Atta Premium,Daawat,Staples,5 kg,305.58,FreshKart Wholesale,Whole wheat flour for chapati
+SKU0666,Multigrain Atta Premium,Fortune,Staples,1 kg,110.81,Metro Supply Co,Multigrain wheat flour
+SKU0667,Maida Premium,Fortune,Staples,1 kg,41.68,Metro Supply Co,Refined wheat flour
+SKU0668,Toor Dal Premium,Thela Select,Pulses,1 kg,157.81,Local Farm Network,Split pigeon peas kandi pappu
+SKU0669,Moong Dal Premium,Fortune,Pulses,1 kg,172.42,Local Farm Network,Yellow split green gram
+SKU0670,Masoor Dal Premium,Organic Tattva,Pulses,1 kg,112.64,Local Farm Network,Red lentils
+SKU0671,Chana Dal Premium,Fortune,Pulses,1 kg,121.17,Deccan Distributors,Split Bengal gram
+SKU0672,Urad Dal Premium,Organic Tattva,Pulses,1 kg,154.37,Metro Supply Co,Black gram split
+SKU0673,Sunflower Oil Premium,Thela Select,Edible Oils,1 L,149.77,Metro Supply Co,Refined sunflower cooking oil
+SKU0674,Groundnut Oil Premium,Gold Winner,Edible Oils,1 L,193.39,Metro Supply Co,Peanut cooking oil
+SKU0675,Rice Bran Oil Premium,Thela Select,Edible Oils,1 L,146.25,Metro Supply Co,Refined rice bran oil
+SKU0676,Mustard Oil Premium,Fortune,Edible Oils,1 L,183.69,Deccan Distributors,Kachi ghani mustard oil
+SKU0677,Turmeric Powder Premium,Thela Select,Spices,100 g,44.69,Local Farm Network,Haldi powder
+SKU0678,Red Chilli Powder Premium,Eastern,Spices,100 g,66.99,SouthMart Foods,Hot red chilli powder
+SKU0679,Coriander Powder Premium,Thela Select,Spices,100 g,45.80,Local Farm Network,Dhaniya powder
+SKU0680,Garam Masala Premium,Thela Select,Spices,100 g,68.94,Local Farm Network,Mixed Indian spice blend
+SKU0681,Tomato Premium,Thela Fresh,Fruits & Vegetables,500 g,33.57,Deccan Distributors,Fresh red tomatoes
+SKU0682,Onion Premium,Farm Fresh,Fruits & Vegetables,1 kg,44.01,Deccan Distributors,Fresh onions
+SKU0683,Potato Premium,Farm Fresh,Fruits & Vegetables,1 kg,35.06,Local Farm Network,Fresh potatoes
+SKU0684,Brinjal Premium,Local Harvest,Fruits & Vegetables,500 g,36.12,FreshKart Wholesale,Eggplant vankaya
+SKU0685,Bottle Gourd Premium,Local Harvest,Fruits & Vegetables,1 pc,36.53,Deccan Distributors,Fresh lauki sorakaya
+SKU0686,Drumstick Premium,Local Harvest,Fruits & Vegetables,250 g,37.68,FreshKart Wholesale,Fresh munagakaya
+SKU0687,Banana Premium,Local Harvest,Fruits & Vegetables,6 pcs,61.23,SouthMart Foods,Fresh ripe bananas
+SKU0688,Apple Premium,Local Harvest,Fruits & Vegetables,1 kg,234.42,Local Farm Network,Fresh apples
+SKU0689,Bread Premium,Britannia,Bakery,400 g,54.67,Metro Supply Co,Sliced white sandwich bread
+SKU0690,Brown Bread Premium,Harvest Gold,Bakery,400 g,50.82,FreshKart Wholesale,Whole wheat sliced bread
+SKU0691,Rusk Premium,Thela Fresh,Bakery,200 g,38.67,Deccan Distributors,Crispy tea rusk
+SKU0692,Toothpaste Premium,Dove,Personal Care,150 g,95.27,Metro Supply Co,Fluoride daily toothpaste
+SKU0693,Bath Soap Premium,Sunsilk,Personal Care,100 g,48.05,Deccan Distributors,Moisturizing bathing soap
+SKU0694,Shampoo Premium,Lifebuoy,Personal Care,180 ml,191.11,Metro Supply Co,Daily care shampoo
+SKU0695,Dishwash Gel Premium,Surf Excel,Household,500 ml,109.99,Local Farm Network,Dish cleaning liquid
+SKU0696,Detergent Powder Premium,Tide,Household,1 kg,122.88,FreshKart Wholesale,Laundry detergent powder
+SKU0697,Floor Cleaner Premium,Tide,Household,1 L,147.07,Metro Supply Co,Disinfectant floor cleaner
+SKU0698,Tea Premium,Bru,Beverages,250 g,141.96,FreshKart Wholesale,Black tea leaves
+SKU0699,Instant Coffee Premium,Coca-Cola,Beverages,100 g,219.30,Metro Supply Co,Instant coffee powder
+SKU0700,Packaged Drinking Water Premium,Tata Tea,Beverages,1 L,16.83,FreshKart Wholesale,Packaged mineral water
+SKU0701,Milk,Thela Fresh,Dairy,500 ml,31.51,SouthMart Foods,Fresh toned cow milk
+SKU0702,Full Cream Milk,Godavari,Dairy,1 L,85.76,Metro Supply Co,Rich full cream dairy milk
+SKU0703,Toned Milk,Milky Mist,Dairy,1 L,64.48,FreshKart Wholesale,Daily toned milk
+SKU0704,Buffalo Milk,Thela Fresh,Dairy,500 ml,47.33,Deccan Distributors,Fresh buffalo milk
+SKU0705,Chocolate Milk,Godavari,Dairy,200 ml,31.44,FreshKart Wholesale,Ready to drink flavoured milk
+SKU0706,Flavoured Milk,Amul,Dairy,180 ml,27.50,Metro Supply Co,Sweet flavoured dairy drink
+SKU0707,Milk Powder,Amul,Dairy,500 g,274.52,Deccan Distributors,Dairy whitener and milk powder
+SKU0708,Curd,Amul,Dairy,500 g,36.49,SouthMart Foods,Fresh set curd
+SKU0709,Paneer,Thela Fresh,Dairy,200 g,90.46,FreshKart Wholesale,Fresh cottage cheese
+SKU0710,Butter,Godavari,Dairy,100 g,72.82,Local Farm Network,Salted table butter
+SKU0711,Basmati Rice,Daawat,Staples,1 kg,95.49,Metro Supply Co,Premium long grain rice
+SKU0712,Sona Masoori Rice,Aashirvaad,Staples,5 kg,322.45,FreshKart Wholesale,Everyday medium grain rice
+SKU0713,Raw Rice,India Gate,Staples,5 kg,247.58,Deccan Distributors,Daily cooking rice
+SKU0714,Brown Rice,Fortune,Staples,1 kg,124.32,Deccan Distributors,Whole grain brown rice
+SKU0715,Wheat Atta,Thela Select,Staples,5 kg,324.21,Deccan Distributors,Whole wheat flour for chapati
+SKU0716,Multigrain Atta,India Gate,Staples,1 kg,99.80,Deccan Distributors,Multigrain wheat flour
+SKU0717,Maida,Daawat,Staples,1 kg,41.59,FreshKart Wholesale,Refined wheat flour
+SKU0718,Toor Dal,Fortune,Pulses,1 kg,217.19,FreshKart Wholesale,Split pigeon peas kandi pappu
+SKU0719,Moong Dal,Thela Select,Pulses,1 kg,174.75,FreshKart Wholesale,Yellow split green gram
+SKU0720,Masoor Dal,Thela Select,Pulses,1 kg,96.73,SouthMart Foods,Red lentils
+SKU0721,Masoor Dal,Thela Select,Pulses,1 kg,116.68,Metro Supply Co,Split Bengal gram
+SKU0722,Urad Dal,Tata Sampann,Pulses,1 kg,145.33,Local Farm Network,Black gram split
+SKU0723,Sunflower Oil,Freedom,Edible Oils,1 L,125.72,FreshKart Wholesale,Refined sunflower cooking oil
+SKU0724,Groundnut Oil,Saffola,Edible Oils,1 L,222.88,FreshKart Wholesale,Peanut cooking oil
+SKU0725,Rice Bran Oil,Freedom,Edible Oils,1 L,131.30,FreshKart Wholesale,Refined rice bran oil
+SKU0726,Mustard Oil,Freedom,Edible Oils,1 L,140.22,Metro Supply Co,Kachi ghani mustard oil
+SKU0727,Turmeric Powder,Everest,Spices,100 g,35.35,FreshKart Wholesale,Haldi powder
+SKU0728,Red Chilli Powder,Eastern,Spices,100 g,56.49,Metro Supply Co,Hot red chilli powder
+SKU0729,Coriander Powder,Thela Select,Spices,100 g,36.02,Metro Supply Co,Dhaniya powder
+SKU0730,Garam Masala,Aachi,Spices,100 g,93.75,Local Farm Network,Mixed Indian spice blend
+SKU0731,Tomato,Local Harvest,Fruits & Vegetables,500 g,31.69,Local Farm Network,Fresh red tomatoes
+SKU0732,Onion,Thela Fresh,Fruits & Vegetables,1 kg,44.69,Deccan Distributors,Fresh onions
+SKU0733,Potato,Local Harvest,Fruits & Vegetables,1 kg,44.19,SouthMart Foods,Fresh potatoes
+SKU0734,Brinjal,Farm Fresh,Fruits & Vegetables,500 g,29.62,FreshKart Wholesale,Eggplant vankaya
+SKU0735,Bottle Gourd,Thela Fresh,Fruits & Vegetables,1 pc,32.63,FreshKart Wholesale,Fresh lauki sorakaya
+SKU0736,Drumstick,Local Harvest,Fruits & Vegetables,250 g,57.07,SouthMart Foods,Fresh munagakaya
+SKU0737,Banana,Local Harvest,Fruits & Vegetables,6 pcs,45.61,Deccan Distributors,Fresh ripe bananas
+SKU0738,Apple,Local Harvest,Fruits & Vegetables,1 kg,173.85,FreshKart Wholesale,Fresh apples
+SKU0739,Bread,Britannia,Bakery,400 g,34.56,Metro Supply Co,Sliced white sandwich bread
+SKU0740,Brown Bread,Britannia,Bakery,400 g,45.41,Deccan Distributors,Whole wheat sliced bread
+SKU0741,Rusk,Thela Fresh,Bakery,200 g,40.07,Local Farm Network,Crispy tea rusk
+SKU0742,Toothpaste,Clinic Plus,Personal Care,150 g,100.80,Metro Supply Co,Fluoride daily toothpaste
+SKU0743,Bath Soap,Lifebuoy,Personal Care,100 g,37.43,SouthMart Foods,Moisturizing bathing soap
+SKU0744,Shampoo,Lifebuoy,Personal Care,180 ml,162.23,Local Farm Network,Daily care shampoo
+SKU0745,Dishwash Gel,Lizol,Household,500 ml,145.63,Local Farm Network,Dish cleaning liquid
+SKU0746,Detergent Powder,Harpic,Household,1 kg,121.89,SouthMart Foods,Laundry detergent powder
+SKU0747,Floor Cleaner,Tide,Household,1 L,178.93,Deccan Distributors,Disinfectant floor cleaner
+SKU0748,Tea,Nescafe,Beverages,250 g,146.21,Local Farm Network,Black tea leaves
+SKU0749,Instant Coffee,Nescafe,Beverages,100 g,170.81,Local Farm Network,Instant coffee powder
+SKU0750,Packaged Drinking Water,Nescafe,Beverages,1 L,17.22,Deccan Distributors,Packaged mineral water
+SKU0751,Milk,Milky Mist,Dairy,500 ml,28.07,Deccan Distributors,Fresh toned cow milk
+SKU0752,Full Cream Milk,Godavari,Dairy,1 L,80.32,SouthMart Foods,Rich full cream dairy milk
+SKU0753,Toned Milk,Thela Fresh,Dairy,1 L,75.63,Deccan Distributors,Daily toned milk
+SKU0754,Buffalo Milk,Amul,Dairy,500 ml,47.98,Deccan Distributors,Fresh buffalo milk
+SKU0755,Chocolate Milk,Godavari,Dairy,200 ml,27.63,Local Farm Network,Ready to drink flavoured milk
+SKU0756,Flavoured Milk,Amul,Dairy,180 ml,25.92,Metro Supply Co,Sweet flavoured dairy drink
+SKU0757,Milk Powder,Godavari,Dairy,500 g,227.23,Deccan Distributors,Dairy whitener and milk powder
+SKU0758,Curd,Amul,Dairy,500 g,38.21,Local Farm Network,Fresh set curd
+SKU0759,Paneer,Thela Fresh,Dairy,200 g,78.58,Metro Supply Co,Fresh cottage cheese
+SKU0760,Butter,Amul,Dairy,100 g,48.23,Local Farm Network,Salted table butter
+SKU0761,Basmati Rice,Thela Select,Staples,1 kg,136.40,FreshKart Wholesale,Premium long grain rice
+SKU0762,Sona Masoori Rice,Aashirvaad,Staples,5 kg,371.71,FreshKart Wholesale,Everyday medium grain rice
+SKU0763,Raw Rice,Aashirvaad,Staples,5 kg,350.37,SouthMart Foods,Daily cooking rice
+SKU0764,Brown Rice,Fortune,Staples,1 kg,136.37,Local Farm Network,Whole grain brown rice
+SKU0765,Wheat Atta,Fortune,Staples,5 kg,232.48,Deccan Distributors,Whole wheat flour for chapati
+SKU0766,Multigrain Atta,Aashirvaad,Staples,1 kg,101.71,FreshKart Wholesale,Multigrain wheat flour
+SKU0767,Maida,Fortune,Staples,1 kg,47.60,Metro Supply Co,Refined wheat flour
+SKU0768,Toor Dal,Thela Select,Pulses,1 kg,173.60,Deccan Distributors,Split pigeon peas kandi pappu
+SKU0769,Moong Dal,Thela Select,Pulses,1 kg,145.05,FreshKart Wholesale,Yellow split green gram
+SKU0770,Masoor Dal,Tata Sampann,Pulses,1 kg,105.76,SouthMart Foods,Red lentils
+SKU0771,Chana Dal,24 Mantra,Pulses,1 kg,111.09,Metro Supply Co,Split Bengal gram
+SKU0772,Urad Dal,Tata Sampann,Pulses,1 kg,165.66,SouthMart Foods,Black gram split
+SKU0773,Sunflower Oil,Gold Winner,Edible Oils,1 L,169.34,SouthMart Foods,Refined sunflower cooking oil
+SKU0774,Groundnut Oil,Saffola,Edible Oils,1 L,229.19,SouthMart Foods,Peanut cooking oil
+SKU0775,Rice Bran Oil,Freedom,Edible Oils,1 L,161.14,FreshKart Wholesale,Refined rice bran oil
+SKU0776,Mustard Oil,Thela Select,Edible Oils,1 L,165.89,Metro Supply Co,Kachi ghani mustard oil
+SKU0777,Turmeric Powder,Thela Select,Spices,100 g,36.39,Deccan Distributors,Haldi powder
+SKU0778,Red Chilli Powder,Eastern,Spices,100 g,61.79,Deccan Distributors,Hot red chilli powder
+SKU0779,Coriander Powder,MDH,Spices,100 g,49.84,Metro Supply Co,Dhaniya powder
+SKU0780,Garam Masala,Aachi,Spices,100 g,70.48,Deccan Distributors,Mixed Indian spice blend
+SKU0781,Tomato,Farm Fresh,Fruits & Vegetables,500 g,32.54,Local Farm Network,Fresh red tomatoes
+SKU0782,Onion,Farm Fresh,Fruits & Vegetables,1 kg,42.79,Deccan Distributors,Fresh onions
+SKU0783,Potato,Farm Fresh,Fruits & Vegetables,1 kg,33.95,Deccan Distributors,Fresh potatoes
+SKU0784,Brinjal,Local Harvest,Fruits & Vegetables,500 g,35.87,FreshKart Wholesale,Eggplant vankaya
+SKU0785,Bottle Gourd,Farm Fresh,Fruits & Vegetables,1 pc,39.63,FreshKart Wholesale,Fresh lauki sorakaya
+SKU0786,Drumstick,Local Harvest,Fruits & Vegetables,250 g,44.79,SouthMart Foods,Fresh munagakaya
+SKU0787,Banana,Thela Fresh,Fruits & Vegetables,6 pcs,39.72,Metro Supply Co,Fresh ripe bananas
+SKU0788,Apple,Farm Fresh,Fruits & Vegetables,1 kg,208.59,FreshKart Wholesale,Fresh apples
+SKU0789,Bread,Harvest Gold,Bakery,400 g,37.18,FreshKart Wholesale,Sliced white sandwich bread
+SKU0790,Brown Bread,Modern,Bakery,400 g,60.69,Deccan Distributors,Whole wheat sliced bread
+SKU0791,Rusk,Harvest Gold,Bakery,200 g,44.72,Deccan Distributors,Crispy tea rusk
+SKU0792,Toothpaste,Lifebuoy,Personal Care,150 g,89.47,FreshKart Wholesale,Fluoride daily toothpaste
+SKU0793,Bath Soap,Dove,Personal Care,100 g,44.25,Deccan Distributors,Moisturizing bathing soap
+SKU0794,Shampoo,Lifebuoy,Personal Care,180 ml,182.54,Deccan Distributors,Daily care shampoo
+SKU0795,Dishwash Gel,Tide,Household,500 ml,131.98,FreshKart Wholesale,Dish cleaning liquid
+SKU0796,Detergent Powder,Vim,Household,1 kg,150.34,Deccan Distributors,Laundry detergent powder
+SKU0797,Floor Cleaner,Harpic,Household,1 L,143.32,SouthMart Foods,Disinfectant floor cleaner
+SKU0798,Tea,Bru,Beverages,250 g,177.23,Metro Supply Co,Black tea leaves
+SKU0799,Instant Coffee,Red Label,Beverages,100 g,167.08,Deccan Distributors,Instant coffee powder
+SKU0800,Packaged Drinking Water,Coca-Cola,Beverages,1 L,16.97,SouthMart Foods,Packaged mineral water
+SKU0801,Milk,Godavari,Dairy,5 kg,32.78,Local Farm Network,Fresh toned cow milk
+SKU0802,Full Cream Milk,Godavari,Dairy,1 L,72.35,Deccan Distributors,Rich full cream dairy milk
+SKU0803,Toned Milk,Milky Mist,Dairy,2 kg,74.41,Local Farm Network,Daily toned milk
+SKU0804,Buffalo Milk,Milky Mist,Dairy,1 kg,37.06,Metro Supply Co,Fresh buffalo milk
+SKU0805,Chocolate Milk,Godavari,Dairy,5 kg,34.66,Deccan Distributors,Ready to drink flavoured milk
+SKU0806,Flavoured Milk,Amul,Dairy,1 L,32.45,Local Farm Network,Sweet flavoured dairy drink
+SKU0807,Milk Powder,Milky Mist,Dairy,200 g,246.68,SouthMart Foods,Dairy whitener and milk powder
+SKU0808,Curd,Godavari,Dairy,2 kg,50.01,Local Farm Network,Fresh set curd
+SKU0809,Paneer,Thela Fresh,Dairy,500 g,98.84,Metro Supply Co,Fresh cottage cheese
+SKU0810,Butter,Milky Mist,Dairy,1 kg,65.24,Deccan Distributors,Salted table butter
+SKU0811,Basmati Rice,Fortune,Staples,500 g,99.72,Deccan Distributors,Premium long grain rice
+SKU0812,Sona Masoori Rice,Fortune,Staples,200 g,257.92,Local Farm Network,Everyday medium grain rice
+SKU0813,Raw Rice,Thela Select,Staples,1 L,261.52,Deccan Distributors,Daily cooking rice
+SKU0814,Brown Rice,Aashirvaad,Staples,200 g,101.04,SouthMart Foods,Whole grain brown rice
+SKU0815,Wheat Atta,Daawat,Staples,500 g,231.39,Local Farm Network,Whole wheat flour for chapati
+SKU0816,Multigrain Atta,Thela Select,Staples,1 kg,104.69,SouthMart Foods,Multigrain wheat flour
+SKU0817,Maida,Thela Select,Staples,500 g,43.37,Local Farm Network,Refined wheat flour
+SKU0818,Toor Dal,Thela Select,Pulses,500 g,164.59,Deccan Distributors,Split pigeon peas kandi pappu
+SKU0819,Moong Dal,Tata Sampann,Pulses,1 kg,114.79,SouthMart Foods,Yellow split green gram
+SKU0820,Masoor Dal,24 Mantra,Pulses,500 g,138.20,SouthMart Foods,Red lentils
+SKU0821,Chana Dal,Fortune,Pulses,1 L,87.27,Metro Supply Co,Split Bengal gram
+SKU0822,Urad Dal,Thela Select,Pulses,5 kg,132.38,Local Farm Network,Black gram split
+SKU0823,Sunflower Oil,Gold Winner,Edible Oils,500 g,127.21,Local Farm Network,Refined sunflower cooking oil
+SKU0824,Groundnut Oil,Gold Winner,Edible Oils,1 L,203.16,Deccan Distributors,Peanut cooking oil
+SKU0825,Rice Bran Oil,Thela Select,Edible Oils,1 kg,182.59,Deccan Distributors,Refined rice bran oil
+SKU0826,Mustard Oil,Saffola,Edible Oils,200 g,219.76,Deccan Distributors,Kachi ghani mustard oil
+SKU0827,Turmeric Powder,Aachi,Spices,100 g,34.82,Deccan Distributors,Haldi powder
+SKU0828,Red Chilli Powder,Eastern,Spices,100 g,52.66,FreshKart Wholesale,Hot red chilli powder
+SKU0829,Coriander Powder,Eastern,Spices,100 g,43.35,Local Farm Network,Dhaniya powder
+SKU0830,Garam Masala,Everest,Spices,100 g,87.40,SouthMart Foods,Mixed Indian spice blend
+SKU0831,Tomato,Local Harvest,Fruits & Vegetables,500 g,23.87,Deccan Distributors,Fresh red tomatoes
+SKU0832,Onion,Thela Fresh,Fruits & Vegetables,1 kg,51.93,SouthMart Foods,Fresh onions
+SKU0833,Potato,Farm Fresh,Fruits & Vegetables,1 kg,42.54,Metro Supply Co,Fresh potatoes
+SKU0834,Brinjal,Farm Fresh,Fruits & Vegetables,500 g,26.26,SouthMart Foods,Eggplant vankaya
+SKU0835,Bottle Gourd,Local Harvest,Fruits & Vegetables,1 pc,39.29,Local Farm Network,Fresh lauki sorakaya
+SKU0836,Drumstick,Local Harvest,Fruits & Vegetables,250 g,58.68,SouthMart Foods,Fresh munagakaya
+SKU0837,Banana,Farm Fresh,Fruits & Vegetables,6 pcs,54.65,Local Farm Network,Fresh ripe bananas
+SKU0838,Apple,Thela Fresh,Fruits & Vegetables,1 kg,229.36,Local Farm Network,Fresh apples
+SKU0839,Bread,Britannia,Bakery,400 g,55.02,SouthMart Foods,Sliced white sandwich bread
+SKU0840,Brown Bread,Harvest Gold,Bakery,400 g,50.42,SouthMart Foods,Whole wheat sliced bread
+SKU0841,Rusk,Modern,Bakery,200 g,37.64,SouthMart Foods,Crispy tea rusk
+SKU0842,Toothpaste,Dove,Personal Care,150 g,95.74,Metro Supply Co,Fluoride daily toothpaste
+SKU0843,Bath Soap,Clinic Plus,Personal Care,100 g,47.52,Metro Supply Co,Moisturizing bathing soap
+SKU0844,Shampoo,Sunsilk,Personal Care,180 ml,129.66,SouthMart Foods,Daily care shampoo
+SKU0845,Dishwash Gel,Surf Excel,Household,500 ml,125.98,SouthMart Foods,Dish cleaning liquid
+SKU0846,Detergent Powder,Harpic,Household,1 kg,123.02,SouthMart Foods,Laundry detergent powder
+SKU0847,Floor Cleaner,Tide,Household,1 L,137.88,Metro Supply Co,Disinfectant floor cleaner
+SKU0848,Tea,Red Label,Beverages,250 g,171.72,SouthMart Foods,Black tea leaves
+SKU0849,Instant Coffee,Bru,Beverages,100 g,208.10,Local Farm Network,Instant coffee powder
+SKU0850,Packaged Drinking Water,Nescafe,Beverages,1 L,17.59,Deccan Distributors,Packaged mineral water
+SKU0851,Milk,Godavari,Dairy,500 ml,35.16,Local Farm Network,"Fresh toned cow milk, value pack"
+SKU0852,Full Cream Milk,Amul,Dairy,1 L,80.47,Metro Supply Co,"Rich full cream dairy milk, value pack"
+SKU0853,Toned Milk,Heritage,Dairy,1 L,63.22,FreshKart Wholesale,"Daily toned milk, value pack"
+SKU0854,Buffalo Milk,Thela Fresh,Dairy,500 ml,40.69,FreshKart Wholesale,"Fresh buffalo milk, value pack"
+SKU0855,Chocolate Milk,Thela Fresh,Dairy,200 ml,36.67,Local Farm Network,"Ready to drink flavoured milk, value pack"
+SKU0856,Flavoured Milk,Milky Mist,Dairy,180 ml,24.83,Metro Supply Co,"Sweet flavoured dairy drink, value pack"
+SKU0857,Milk Powder,Godavari,Dairy,500 g,233.69,Deccan Distributors,"Dairy whitener and milk powder, value pack"
+SKU0858,Curd,Milky Mist,Dairy,500 g,42.69,Local Farm Network,"Fresh set curd, value pack"
+SKU0859,Paneer,Godavari,Dairy,200 g,110.00,SouthMart Foods,"Fresh cottage cheese, value pack"
+SKU0860,Butter,Amul,Dairy,100 g,51.14,Metro Supply Co,"Salted table butter, value pack"
+SKU0861,Basmati Rice,India Gate,Staples,1 kg,97.45,Deccan Distributors,"Premium long grain rice, value pack"
+SKU0862,Sona Masoori Rice,Fortune,Staples,5 kg,273.46,FreshKart Wholesale,"Everyday medium grain rice, value pack"
+SKU0863,Raw Rice,Aashirvaad,Staples,5 kg,279.00,Deccan Distributors,"Daily cooking rice, value pack"
+SKU0864,Brown Rice,India Gate,Staples,1 kg,122.46,SouthMart Foods,"Whole grain brown rice, value pack"
+SKU0865,Wheat Atta,Aashirvaad,Staples,5 kg,277.39,Metro Supply Co,"Whole wheat flour for chapati, value pack"
+SKU0866,Multigrain Atta,Daawat,Staples,1 kg,108.05,Deccan Distributors,"Multigrain wheat flour, value pack"
+SKU0867,Maida,Daawat,Staples,1 kg,62.57,Local Farm Network,"Refined wheat flour, value pack"
+SKU0868,Toor Dal,Thela Select,Pulses,1 kg,194.97,FreshKart Wholesale,"Split pigeon peas kandi pappu, value pack"
+SKU0869,Moong Dal,Fortune,Pulses,1 kg,176.26,SouthMart Foods,"Yellow split green gram, value pack"
+SKU0870,Masoor Dal,Organic Tattva,Pulses,1 kg,141.54,Metro Supply Co,"Red lentils, value pack"
+SKU0871,Chana Dal,24 Mantra,Pulses,1 kg,91.45,Deccan Distributors,"Split Bengal gram, value pack"
+SKU0872,Urad Dal,24 Mantra,Pulses,1 kg,158.72,Local Farm Network,"Black gram split, value pack"
+SKU0873,Sunflower Oil,Gold Winner,Edible Oils,1 L,119.83,Local Farm Network,"Refined sunflower cooking oil, value pack"
+SKU0874,Groundnut Oil,Gold Winner,Edible Oils,1 L,184.76,SouthMart Foods,"Peanut cooking oil, value pack"
+SKU0875,Rice Bran Oil,Gold Winner,Edible Oils,1 L,184.92,Deccan Distributors,"Refined rice bran oil, value pack"
+SKU0876,Mustard Oil,Gold Winner,Edible Oils,1 L,221.69,FreshKart Wholesale,"Kachi ghani mustard oil, value pack"
+SKU0877,Turmeric Powder,MDH,Spices,100 g,47.25,SouthMart Foods,"Haldi powder, value pack"
+SKU0878,Red Chilli Powder,Everest,Spices,100 g,69.42,Local Farm Network,"Hot red chilli powder, value pack"
+SKU0879,Coriander Powder,Aachi,Spices,100 g,40.01,Metro Supply Co,"Dhaniya powder, value pack"
+SKU0880,Garam Masala,Aachi,Spices,100 g,102.81,Metro Supply Co,"Mixed Indian spice blend, value pack"
+SKU0881,Tomato,Thela Fresh,Fruits & Vegetables,500 g,34.43,SouthMart Foods,"Fresh red tomatoes, value pack"
+SKU0882,Onion,Farm Fresh,Fruits & Vegetables,1 kg,35.86,FreshKart Wholesale,"Fresh onions, value pack"
+SKU0883,Potato,Local Harvest,Fruits & Vegetables,1 kg,35.13,Metro Supply Co,"Fresh potatoes, value pack"
+SKU0884,Brinjal,Farm Fresh,Fruits & Vegetables,500 g,32.48,Local Farm Network,"Eggplant vankaya, value pack"
+SKU0885,Bottle Gourd,Local Harvest,Fruits & Vegetables,1 pc,35.22,FreshKart Wholesale,"Fresh lauki sorakaya, value pack"
+SKU0886,Drumstick,Farm Fresh,Fruits & Vegetables,250 g,55.92,SouthMart Foods,"Fresh munagakaya, value pack"
+SKU0887,Banana,Thela Fresh,Fruits & Vegetables,6 pcs,39.38,Metro Supply Co,"Fresh ripe bananas, value pack"
+SKU0888,Apple,Farm Fresh,Fruits & Vegetables,1 kg,207.26,SouthMart Foods,"Fresh apples, value pack"
+SKU0889,Bread,Britannia,Bakery,400 g,43.97,Deccan Distributors,"Sliced white sandwich bread, value pack"
+SKU0890,Brown Bread,Modern,Bakery,400 g,55.41,FreshKart Wholesale,"Whole wheat sliced bread, value pack"
+SKU0891,Rusk,Britannia,Bakery,200 g,42.93,SouthMart Foods,"Crispy tea rusk, value pack"
+SKU0892,Toothpaste,Lifebuoy,Personal Care,150 g,124.54,Metro Supply Co,"Fluoride daily toothpaste, value pack"
+SKU0893,Bath Soap,Sunsilk,Personal Care,100 g,38.03,SouthMart Foods,"Moisturizing bathing soap, value pack"
+SKU0894,Shampoo,Pears,Personal Care,180 ml,127.23,FreshKart Wholesale,"Daily care shampoo, value pack"
+SKU0895,Dishwash Gel,Lizol,Household,500 ml,133.93,Metro Supply Co,"Dish cleaning liquid, value pack"
+SKU0896,Detergent Powder,Tide,Household,1 kg,160.34,Deccan Distributors,"Laundry detergent powder, value pack"
+SKU0897,Floor Cleaner,Vim,Household,1 L,183.66,Local Farm Network,"Disinfectant floor cleaner, value pack"
+SKU0898,Tea,Bru,Beverages,250 g,120.85,FreshKart Wholesale,"Black tea leaves, value pack"
+SKU0899,Instant Coffee,Tata Tea,Beverages,100 g,214.44,SouthMart Foods,"Instant coffee powder, value pack"
+SKU0900,Packaged Drinking Water,Tata Tea,Beverages,1 L,18.16,SouthMart Foods,"Packaged mineral water, value pack"
+SKU0901,Milk Premium,Amul,Dairy,500 ml,26.99,FreshKart Wholesale,Fresh toned cow milk
+SKU0902,Full Cream Milk Premium,Amul,Dairy,1 L,91.01,SouthMart Foods,Rich full cream dairy milk
+SKU0903,Toned Milk Premium,Thela Fresh,Dairy,1 L,48.84,Local Farm Network,Daily toned milk
+SKU0904,Buffalo Milk Premium,Thela Fresh,Dairy,500 ml,49.42,Local Farm Network,Fresh buffalo milk
+SKU0905,Chocolate Milk Premium,Amul,Dairy,200 ml,32.06,Deccan Distributors,Ready to drink flavoured milk
+SKU0906,Flavoured Milk Premium,Thela Fresh,Dairy,180 ml,24.85,Deccan Distributors,Sweet flavoured dairy drink
+SKU0907,Milk Powder Premium,Milky Mist,Dairy,500 g,241.80,Deccan Distributors,Dairy whitener and milk powder
+SKU0908,Curd Premium,Thela Fresh,Dairy,500 g,50.09,FreshKart Wholesale,Fresh set curd
+SKU0909,Paneer Premium,Godavari,Dairy,200 g,92.77,Metro Supply Co,Fresh cottage cheese
+SKU0910,Butter Premium,Godavari,Dairy,100 g,60.85,Local Farm Network,Salted table butter
+SKU0911,Basmati Rice Premium,Aashirvaad,Staples,1 kg,138.29,Metro Supply Co,Premium long grain rice
+SKU0912,Sona Masoori Rice Premium,Thela Select,Staples,5 kg,353.16,SouthMart Foods,Everyday medium grain rice
+SKU0913,Raw Rice Premium,India Gate,Staples,5 kg,370.20,SouthMart Foods,Daily cooking rice
+SKU0914,Brown Rice Premium,India Gate,Staples,1 kg,128.47,FreshKart Wholesale,Whole grain brown rice
+SKU0915,Wheat Atta Premium,Aashirvaad,Staples,5 kg,223.53,Local Farm Network,Whole wheat flour for chapati
+SKU0916,Multigrain Atta Premium,Fortune,Staples,1 kg,100.06,Local Farm Network,Multigrain wheat flour
+SKU0917,Maida Premium,Fortune,Staples,1 kg,40.44,FreshKart Wholesale,Refined wheat flour
+SKU0918,Toor Dal Premium,Fortune,Pulses,1 kg,150.79,Deccan Distributors,Split pigeon peas kandi pappu
+SKU0919,Moong Dal Premium,24 Mantra,Pulses,1 kg,135.20,SouthMart Foods,Yellow split green gram
+SKU0920,Masoor Dal Premium,Organic Tattva,Pulses,1 kg,104.71,FreshKart Wholesale,Red lentils
+SKU0921,Chana Dal Premium,Organic Tattva,Pulses,1 kg,87.55,FreshKart Wholesale,Split Bengal gram
+SKU0922,Urad Dal Premium,Thela Select,Pulses,1 kg,192.09,Deccan Distributors,Black gram split
+SKU0923,Sunflower Oil Premium,Thela Select,Edible Oils,1 L,149.86,Local Farm Network,Refined sunflower cooking oil
+SKU0924,Groundnut Oil Premium,Thela Select,Edible Oils,1 L,215.90,Deccan Distributors,Peanut cooking oil
+SKU0925,Rice Bran Oil Premium,Saffola,Edible Oils,1 L,176.42,Deccan Distributors,Refined rice bran oil
+SKU0926,Mustard Oil Premium,Freedom,Edible Oils,1 L,174.59,Metro Supply Co,Kachi ghani mustard oil
+SKU0927,Turmeric Powder Premium,Aachi,Spices,100 g,37.13,FreshKart Wholesale,Haldi powder
+SKU0928,Red Chilli Powder Premium,Eastern,Spices,100 g,64.33,SouthMart Foods,Hot red chilli powder
+SKU0929,Coriander Powder Premium,Everest,Spices,100 g,33.46,Local Farm Network,Dhaniya powder
+SKU0930,Garam Masala Premium,Eastern,Spices,100 g,100.49,FreshKart Wholesale,Mixed Indian spice blend
+SKU0931,Tomato Premium,Local Harvest,Fruits & Vegetables,500 g,28.55,Deccan Distributors,Fresh red tomatoes
+SKU0932,Onion Premium,Farm Fresh,Fruits & Vegetables,1 kg,35.12,SouthMart Foods,Fresh onions
+SKU0933,Potato Premium,Local Harvest,Fruits & Vegetables,1 kg,35.27,FreshKart Wholesale,Fresh potatoes
+SKU0934,Brinjal Premium,Farm Fresh,Fruits & Vegetables,500 g,37.81,Local Farm Network,Eggplant vankaya
+SKU0935,Bottle Gourd Premium,Local Harvest,Fruits & Vegetables,1 pc,42.19,Deccan Distributors,Fresh lauki sorakaya
+SKU0936,Drumstick Premium,Thela Fresh,Fruits & Vegetables,250 g,53.46,Metro Supply Co,Fresh munagakaya
+SKU0937,Banana Premium,Farm Fresh,Fruits & Vegetables,6 pcs,43.34,FreshKart Wholesale,Fresh ripe bananas
+SKU0938,Apple Premium,Local Harvest,Fruits & Vegetables,1 kg,227.89,Deccan Distributors,Fresh apples
+SKU0939,Bread Premium,Modern,Bakery,400 g,51.41,Local Farm Network,Sliced white sandwich bread
+SKU0940,Brown Bread Premium,Modern,Bakery,400 g,47.81,FreshKart Wholesale,Whole wheat sliced bread
+SKU0941,Rusk Premium,Harvest Gold,Bakery,200 g,47.42,Deccan Distributors,Crispy tea rusk
+SKU0942,Toothpaste Premium,Clinic Plus,Personal Care,150 g,136.29,Deccan Distributors,Fluoride daily toothpaste
+SKU0943,Bath Soap Premium,Dove,Personal Care,100 g,33.20,Deccan Distributors,Moisturizing bathing soap
+SKU0944,Shampoo Premium,Sunsilk,Personal Care,180 ml,124.37,FreshKart Wholesale,Daily care shampoo
+SKU0945,Dishwash Gel Premium,Surf Excel,Household,500 ml,104.88,Local Farm Network,Dish cleaning liquid
+SKU0946,Detergent Powder Premium,Harpic,Household,1 kg,125.14,Deccan Distributors,Laundry detergent powder
+SKU0947,Floor Cleaner Premium,Vim,Household,1 L,169.41,Local Farm Network,Disinfectant floor cleaner
+SKU0948,Tea Premium,Nescafe,Beverages,250 g,186.37,FreshKart Wholesale,Black tea leaves
+SKU0949,Instant Coffee Premium,Coca-Cola,Beverages,100 g,171.75,FreshKart Wholesale,Instant coffee powder
+SKU0950,Packaged Drinking Water Premium,Tata Tea,Beverages,1 L,19.67,SouthMart Foods,Packaged mineral water
+SKU0951,Milk,Heritage,Dairy,500 ml,37.16,Deccan Distributors,Fresh toned cow milk
+SKU0952,Full Cream Milk,Godavari,Dairy,1 L,60.28,Local Farm Network,Rich full cream dairy milk
+SKU0953,Toned Milk,Heritage,Dairy,1 L,74.90,FreshKart Wholesale,Daily toned milk
+SKU0954,Buffalo Milk,Godavari,Dairy,500 ml,35.57,SouthMart Foods,Fresh buffalo milk
+SKU0955,Chocolate Milk,Thela Fresh,Dairy,200 ml,36.37,FreshKart Wholesale,Ready to drink flavoured milk
+SKU0956,Flavoured Milk,Milky Mist,Dairy,180 ml,31.03,Local Farm Network,Sweet flavoured dairy drink
+SKU0957,Milk Powder,Godavari,Dairy,500 g,304.28,Local Farm Network,Dairy whitener and milk powder
+SKU0958,Curd,Milky Mist,Dairy,500 g,38.09,Deccan Distributors,Fresh set curd
+SKU0959,Paneer,Amul,Dairy,200 g,111.66,FreshKart Wholesale,Fresh cottage cheese
+SKU0960,Butter,Heritage,Dairy,100 g,58.43,FreshKart Wholesale,Salted table butter
+SKU0961,Basmati Rice,Fortune,Staples,1 kg,132.45,Local Farm Network,Premium long grain rice
+SKU0962,Sona Masoori Rice,Thela Select,Staples,5 kg,345.57,Deccan Distributors,Everyday medium grain rice
+SKU0963,Raw Rice,Thela Select,Staples,5 kg,285.06,FreshKart Wholesale,Daily cooking rice
+SKU0964,Brown Rice,Fortune,Staples,1 kg,91.00,SouthMart Foods,Whole grain brown rice
+SKU0965,Wheat Atta,Daawat,Staples,5 kg,276.46,FreshKart Wholesale,Whole wheat flour for chapati
+SKU0966,Multigrain Atta,Daawat,Staples,1 kg,97.58,Local Farm Network,Multigrain wheat flour
+SKU0967,Maida,Thela Select,Staples,1 kg,48.94,SouthMart Foods,Refined wheat flour
+SKU0968,Toor Dal,Organic Tattva,Pulses,1 kg,170.80,Local Farm Network,Split pigeon peas kandi pappu
+SKU0969,Moong Dal,Thela Select,Pulses,1 kg,176.55,Local Farm Network,Yellow split green gram
+SKU0970,Masoor Dal,Fortune,Pulses,1 kg,119.05,FreshKart Wholesale,Red lentils
+SKU0971,Chana Dal,24 Mantra,Pulses,1 kg,100.83,Metro Supply Co,Split Bengal gram
+SKU0972,Urad Dal,Tata Sampann,Pulses,1 kg,153.79,SouthMart Foods,Black gram split
+SKU0973,Sunflower Oil,Gold Winner,Edible Oils,1 L,134.16,Local Farm Network,Refined sunflower cooking oil
+SKU0974,Groundnut Oil,Gold Winner,Edible Oils,1 L,157.36,SouthMart Foods,Peanut cooking oil
+SKU0975,Rice Bran Oil,Saffola,Edible Oils,1 L,176.28,Local Farm Network,Refined rice bran oil
+SKU0976,Mustard Oil,Freedom,Edible Oils,1 L,149.63,Metro Supply Co,Kachi ghani mustard oil
+SKU0977,Turmeric Powder,Everest,Spices,100 g,50.91,Metro Supply Co,Haldi powder
+SKU0978,Red Chilli Powder,Everest,Spices,100 g,72.42,FreshKart Wholesale,Hot red chilli powder
+SKU0979,Coriander Powder,MDH,Spices,100 g,48.57,SouthMart Foods,Dhaniya powder
+SKU0980,Garam Masala,MDH,Spices,100 g,98.91,Metro Supply Co,Mixed Indian spice blend
+SKU0981,Garam Masala,Local Harvest,Fruits & Vegetables,100 g,36.31,Deccan Distributors,Fresh red tomatoes
+SKU0982,Onion,Farm Fresh,Fruits & Vegetables,1 kg,52.60,Local Farm Network,Fresh onions
+SKU0983,Potato,Farm Fresh,Fruits & Vegetables,1 kg,40.39,Local Farm Network,Fresh potatoes
+SKU0984,Brinjal,Farm Fresh,Fruits & Vegetables,500 g,33.26,Local Farm Network,Eggplant vankaya
+SKU0985,Bottle Gourd,Farm Fresh,Fruits & Vegetables,1 pc,34.81,Deccan Distributors,Fresh lauki sorakaya
+SKU0986,Drumstick,Farm Fresh,Fruits & Vegetables,250 g,47.28,Local Farm Network,Fresh munagakaya
+SKU0987,Banana,Thela Fresh,Fruits & Vegetables,6 pcs,46.24,FreshKart Wholesale,Fresh ripe bananas
+SKU0988,Apple,Local Harvest,Fruits & Vegetables,1 kg,188.27,Local Farm Network,Fresh apples
+SKU0989,Bread,Modern,Bakery,400 g,50.31,FreshKart Wholesale,Sliced white sandwich bread
+SKU0990,Brown Bread,Harvest Gold,Bakery,400 g,62.40,FreshKart Wholesale,Whole wheat sliced bread
+SKU0991,Rusk,Britannia,Bakery,200 g,42.85,SouthMart Foods,Crispy tea rusk
+SKU0992,Toothpaste,Dove,Personal Care,150 g,128.10,Metro Supply Co,Fluoride daily toothpaste
+SKU0993,Bath Soap,Clinic Plus,Personal Care,100 g,42.63,Local Farm Network,Moisturizing bathing soap
+SKU0994,Shampoo,Lifebuoy,Personal Care,180 ml,187.81,Local Farm Network,Daily care shampoo
+SKU0995,Dishwash Gel,Vim,Household,500 ml,105.07,FreshKart Wholesale,Dish cleaning liquid
+SKU0996,Detergent Powder,Harpic,Household,1 kg,130.49,Deccan Distributors,Laundry detergent powder
+SKU0997,Floor Cleaner,Harpic,Household,1 L,139.20,SouthMart Foods,Disinfectant floor cleaner
+SKU0998,Tea,Coca-Cola,Beverages,250 g,146.10,Local Farm Network,Black tea leaves
+SKU0999,Instant Coffee,Nescafe,Beverages,100 g,174.51,SouthMart Foods,Instant coffee powder
+SKU1000,Packaged Drinking Water,Coca-Cola,Beverages,1 L,20.51,Metro Supply Co,Packaged mineral water
+SKU1001,Milk,Amul,Dairy,500 ml,41.52,FreshKart Wholesale,Fresh toned cow milk
+SKU1002,Full Cream Milk,Thela Fresh,Dairy,1 L,86.68,Deccan Distributors,Rich full cream dairy milk
+SKU1003,Toned Milk,Amul,Dairy,1 L,50.00,Metro Supply Co,Daily toned milk
+SKU1004,Buffalo Milk,Heritage,Dairy,500 ml,42.09,FreshKart Wholesale,Fresh buffalo milk
+SKU1005,Chocolate Milk,Heritage,Dairy,200 ml,34.30,Metro Supply Co,Ready to drink flavoured milk
+SKU1006,Flavoured Milk,Thela Fresh,Dairy,180 ml,32.81,FreshKart Wholesale,Sweet flavoured dairy drink
+SKU1007,Milk Powder,Heritage,Dairy,500 g,272.82,SouthMart Foods,Dairy whitener and milk powder
+SKU1008,Curd,Godavari,Dairy,500 g,38.33,Metro Supply Co,Fresh set curd
+SKU1009,Paneer,Thela Fresh,Dairy,200 g,70.12,FreshKart Wholesale,Fresh cottage cheese
+SKU1010,Butter,Heritage,Dairy,100 g,68.71,FreshKart Wholesale,Salted table butter
+SKU1011,Basmati Rice,India Gate,Staples,1 kg,127.55,Deccan Distributors,Premium long grain rice
+SKU1012,Sona Masoori Rice,Thela Select,Staples,5 kg,335.07,Local Farm Network,Everyday medium grain rice
+SKU1013,Raw Rice,India Gate,Staples,5 kg,288.13,Local Farm Network,Daily cooking rice
+SKU1014,Brown Rice,Fortune,Staples,1 kg,86.25,Local Farm Network,Whole grain brown rice
+SKU1015,Wheat Atta,Daawat,Staples,5 kg,347.41,Local Farm Network,Whole wheat flour for chapati
+SKU1016,Multigrain Atta,India Gate,Staples,1 kg,105.32,SouthMart Foods,Multigrain wheat flour
+SKU1017,Maida,Daawat,Staples,1 kg,62.12,FreshKart Wholesale,Refined wheat flour
+SKU1018,Toor Dal,Organic Tattva,Pulses,1 kg,159.92,SouthMart Foods,Split pigeon peas kandi pappu
+SKU1019,Moong Dal,Thela Select,Pulses,1 kg,125.16,FreshKart Wholesale,Yellow split green gram
+SKU1020,Masoor Dal,Fortune,Pulses,1 kg,140.39,Metro Supply Co,Red lentils
+SKU1021,Chana Dal,Tata Sampann,Pulses,1 kg,119.49,Deccan Distributors,Split Bengal gram
+SKU1022,Urad Dal,24 Mantra,Pulses,1 kg,129.95,FreshKart Wholesale,Black gram split
+SKU1023,Sunflower Oil,Gold Winner,Edible Oils,1 L,170.26,Metro Supply Co,Refined sunflower cooking oil
+SKU1024,Groundnut Oil,Fortune,Edible Oils,1 L,156.70,Deccan Distributors,Peanut cooking oil
+SKU1025,Rice Bran Oil,Gold Winner,Edible Oils,1 L,184.56,SouthMart Foods,Refined rice bran oil
+SKU1026,Mustard Oil,Gold Winner,Edible Oils,1 L,184.40,Deccan Distributors,Kachi ghani mustard oil
+SKU1027,Turmeric Powder,Eastern,Spices,100 g,42.13,Deccan Distributors,Haldi powder
+SKU1028,Red Chilli Powder,Everest,Spices,100 g,53.11,FreshKart Wholesale,Hot red chilli powder
+SKU1029,Coriander Powder,Aachi,Spices,100 g,36.97,Metro Supply Co,Dhaniya powder
+SKU1030,Garam Masala,Everest,Spices,100 g,91.80,Metro Supply Co,Mixed Indian spice blend
+SKU1031,Tomato,Local Harvest,Fruits & Vegetables,500 g,25.38,Deccan Distributors,Fresh red tomatoes
+SKU1032,Onion,Local Harvest,Fruits & Vegetables,1 kg,52.64,Metro Supply Co,Fresh onions
+SKU1033,Potato,Farm Fresh,Fruits & Vegetables,1 kg,41.13,SouthMart Foods,Fresh potatoes
+SKU1034,Brinjal,Thela Fresh,Fruits & Vegetables,500 g,28.67,SouthMart Foods,Eggplant vankaya
+SKU1035,Bottle Gourd,Local Harvest,Fruits & Vegetables,1 pc,34.98,SouthMart Foods,Fresh lauki sorakaya
+SKU1036,Drumstick,Local Harvest,Fruits & Vegetables,250 g,49.22,FreshKart Wholesale,Fresh munagakaya
+SKU1037,Banana,Farm Fresh,Fruits & Vegetables,6 pcs,42.13,Local Farm Network,Fresh ripe bananas
+SKU1038,Apple,Local Harvest,Fruits & Vegetables,1 kg,186.70,SouthMart Foods,Fresh apples
+SKU1039,Bread,Britannia,Bakery,400 g,42.18,Deccan Distributors,Sliced white sandwich bread
+SKU1040,Brown Bread,Harvest Gold,Bakery,400 g,53.02,SouthMart Foods,Whole wheat sliced bread
+SKU1041,Rusk,Britannia,Bakery,200 g,38.74,SouthMart Foods,Crispy tea rusk
+SKU1042,Toothpaste,Dove,Personal Care,150 g,132.14,Deccan Distributors,Fluoride daily toothpaste
+SKU1043,Bath Soap,Pears,Personal Care,100 g,37.39,Metro Supply Co,Moisturizing bathing soap
+SKU1044,Shampoo,Sunsilk,Personal Care,180 ml,181.33,FreshKart Wholesale,Daily care shampoo
+SKU1045,Dishwash Gel,Tide,Household,500 ml,113.20,Local Farm Network,Dish cleaning liquid
+SKU1046,Detergent Powder,Surf Excel,Household,1 kg,128.53,SouthMart Foods,Laundry detergent powder
+SKU1047,Floor Cleaner,Harpic,Household,1 L,166.88,FreshKart Wholesale,Disinfectant floor cleaner
+SKU1048,Tea,Tata Tea,Beverages,250 g,145.43,FreshKart Wholesale,Black tea leaves
+SKU1049,Instant Coffee,Tata Tea,Beverages,100 g,177.90,Deccan Distributors,Instant coffee powder
+SKU1050,Packaged Drinking Water,Nescafe,Beverages,1 L,17.55,FreshKart Wholesale,Packaged mineral water
+SKU1051,Milk,Milky Mist,Dairy,1 L,39.39,Local Farm Network,Fresh toned cow milk
+SKU1052,Full Cream Milk,Thela Fresh,Dairy,1 L,80.83,FreshKart Wholesale,Rich full cream dairy milk
+SKU1053,Toned Milk,Milky Mist,Dairy,1 L,64.75,Deccan Distributors,Daily toned milk
+SKU1054,Buffalo Milk,Heritage,Dairy,1 kg,39.60,Metro Supply Co,Fresh buffalo milk
+SKU1055,Chocolate Milk,Thela Fresh,Dairy,2 kg,37.09,Deccan Distributors,Ready to drink flavoured milk
+SKU1056,Flavoured Milk,Thela Fresh,Dairy,200 g,35.65,FreshKart Wholesale,Sweet flavoured dairy drink
+SKU1057,Milk Powder,Thela Fresh,Dairy,1 kg,303.16,Local Farm Network,Dairy whitener and milk powder
+SKU1058,Curd,Godavari,Dairy,500 g,46.82,Local Farm Network,Fresh set curd
+SKU1059,Paneer,Milky Mist,Dairy,1 L,108.92,SouthMart Foods,Fresh cottage cheese
+SKU1060,Butter,Godavari,Dairy,2 kg,73.29,Deccan Distributors,Salted table butter
+SKU1061,Basmati Rice,Aashirvaad,Staples,5 kg,108.20,SouthMart Foods,Premium long grain rice
+SKU1062,Sona Masoori Rice,Thela Select,Staples,5 kg,320.92,Local Farm Network,Everyday medium grain rice
+SKU1063,Raw Rice,Thela Select,Staples,500 g,256.85,FreshKart Wholesale,Daily cooking rice
+SKU1064,Brown Rice,Daawat,Staples,1 L,137.41,FreshKart Wholesale,Whole grain brown rice
+SKU1065,Wheat Atta,Thela Select,Staples,1 kg,325.91,SouthMart Foods,Whole wheat flour for chapati
+SKU1066,Multigrain Atta,Daawat,Staples,200 g,112.99,Deccan Distributors,Multigrain wheat flour
+SKU1067,Maida,Fortune,Staples,5 kg,43.01,Metro Supply Co,Refined wheat flour
+SKU1068,Toor Dal,24 Mantra,Pulses,1 L,208.55,Deccan Distributors,Split pigeon peas kandi pappu
+SKU1069,Moong Dal,Tata Sampann,Pulses,1 L,129.33,FreshKart Wholesale,Yellow split green gram
+SKU1070,Masoor Dal,Organic Tattva,Pulses,500 g,136.50,FreshKart Wholesale,Red lentils
+SKU1071,Chana Dal,Tata Sampann,Pulses,200 g,95.90,Local Farm Network,Split Bengal gram
+SKU1072,Urad Dal,Organic Tattva,Pulses,5 kg,129.90,Metro Supply Co,Black gram split
+SKU1073,Sunflower Oil,Saffola,Edible Oils,1 L,131.00,Local Farm Network,Refined sunflower cooking oil
+SKU1074,Groundnut Oil,Fortune,Edible Oils,2 kg,201.53,SouthMart Foods,Peanut cooking oil
+SKU1075,Rice Bran Oil,Gold Winner,Edible Oils,1 kg,190.52,SouthMart Foods,Refined rice bran oil
+SKU1076,Mustard Oil,Saffola,Edible Oils,200 g,187.96,FreshKart Wholesale,Kachi ghani mustard oil
+SKU1077,Turmeric Powder,Aachi,Spices,100 g,38.68,SouthMart Foods,Haldi powder
+SKU1078,Red Chilli Powder,Aachi,Spices,100 g,62.19,Metro Supply Co,Hot red chilli powder
+SKU1079,Coriander Powder,Aachi,Spices,100 g,43.10,Metro Supply Co,Dhaniya powder
+SKU1080,Garam Masala,Aachi,Spices,100 g,72.04,Deccan Distributors,Mixed Indian spice blend
+SKU1081,Tomato,Local Harvest,Fruits & Vegetables,500 g,23.52,Local Farm Network,Fresh red tomatoes
+SKU1082,Onion,Thela Fresh,Fruits & Vegetables,1 kg,40.09,SouthMart Foods,Fresh onions
+SKU1083,Potato,Thela Fresh,Fruits & Vegetables,1 kg,30.44,Deccan Distributors,Fresh potatoes
+SKU1084,Brinjal,Thela Fresh,Fruits & Vegetables,500 g,37.64,Local Farm Network,Eggplant vankaya
+SKU1085,Bottle Gourd,Farm Fresh,Fruits & Vegetables,1 pc,35.66,Metro Supply Co,Fresh lauki sorakaya
+SKU1086,Drumstick,Local Harvest,Fruits & Vegetables,250 g,56.22,FreshKart Wholesale,Fresh munagakaya
+SKU1087,Banana,Thela Fresh,Fruits & Vegetables,6 pcs,48.93,FreshKart Wholesale,Fresh ripe bananas
+SKU1088,Apple,Farm Fresh,Fruits & Vegetables,1 kg,232.32,Metro Supply Co,Fresh apples
+SKU1089,Bread,Harvest Gold,Bakery,400 g,50.94,Deccan Distributors,Sliced white sandwich bread
+SKU1090,Brown Bread,Harvest Gold,Bakery,400 g,55.87,Local Farm Network,Whole wheat sliced bread
+SKU1091,Rusk,Thela Fresh,Bakery,200 g,46.69,Local Farm Network,Crispy tea rusk
+SKU1092,Toothpaste,Sunsilk,Personal Care,150 g,97.56,Deccan Distributors,Fluoride daily toothpaste
+SKU1093,Bath Soap,Lifebuoy,Personal Care,100 g,33.51,Local Farm Network,Moisturizing bathing soap
+SKU1094,Shampoo,Dove,Personal Care,180 ml,150.21,SouthMart Foods,Daily care shampoo
+SKU1095,Dishwash Gel,Surf Excel,Household,500 ml,102.86,Deccan Distributors,Dish cleaning liquid
+SKU1096,Detergent Powder,Surf Excel,Household,1 kg,119.55,Metro Supply Co,Laundry detergent powder
+SKU1097,Floor Cleaner,Surf Excel,Household,1 L,185.85,Deccan Distributors,Disinfectant floor cleaner
+SKU1098,Tea,Nescafe,Beverages,250 g,160.34,FreshKart Wholesale,Black tea leaves
+SKU1099,Instant Coffee,Nescafe,Beverages,100 g,160.79,Deccan Distributors,Instant coffee powder
+SKU1100,Packaged Drinking Water,Bru,Beverages,1 L,21.31,SouthMart Foods,Packaged mineral water
