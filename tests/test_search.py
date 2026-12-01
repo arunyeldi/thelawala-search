@@ -12,6 +12,7 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from thelawala_search.data_loader import load_catalog_data, normalize_text, parse_size
+from thelawala_search.engine import SearchEngine
 from thelawala_search.log_signals import load_search_log_signals
 from thelawala_search.query_parser import parse_query
 
@@ -227,5 +228,105 @@ class TestLogSignalsUnit:
         assert len(signals.global_sku_scores) > 0
         assert len(signals.query_sku_scores) > 0
         assert all(0.0 <= score <= 1.0 for score in signals.global_sku_scores.values())
+
+
+@pytest.fixture(scope="module")
+def shared_engine() -> SearchEngine:
+    return SearchEngine.from_files(
+        DATA_DIR / "catalog.csv",
+        DATA_DIR / "inventory.csv",
+        DATA_DIR / "search_log.jsonl",
+    )
+
+
+@pytest.fixture(scope="module")
+def shared_catalog_df():
+    return load_catalog_data(DATA_DIR / "catalog.csv", DATA_DIR / "inventory.csv")
+
+
+class TestSearchEngineIntegration:
+    """Integration and business-rule tests for SearchEngine on supplied datasets."""
+
+    def test_empty_whitespace_and_unsupported_queries(self, shared_engine: SearchEngine) -> None:
+        for query in ("", "   ", None, "fish", "phone recharge", "xyz123random"):
+            assert shared_engine.search(query) == []
+
+    def test_result_cap_and_valid_non_discontinued_skus(
+        self, shared_engine: SearchEngine, shared_catalog_df
+    ) -> None:
+        valid_skus = set(shared_catalog_df["sku_id"])
+        for query in ("milk", "rice", "shampoo", "paalu", "kandi pappu", "दूध", "పెరుగు"):
+            results = shared_engine.search(query)
+            assert 1 <= len(results) <= 10
+            assert all(sku in valid_skus for sku in results)
+            assert len(results) == len(set(results))
+
+    def test_inventory_tiering_in_stock_before_out_of_stock(self, shared_engine: SearchEngine) -> None:
+        for query in ("milk", "rice", "shampoo", "atta 5kg"):
+            _, detailed = shared_engine.search_detailed(query)
+            seen_out_of_stock = False
+            for item in detailed:
+                if not item.is_in_stock:
+                    seen_out_of_stock = True
+                elif seen_out_of_stock:
+                    pytest.fail(f"In-stock SKU {item.sku_id} appeared after out-of-stock for {query!r}")
+
+    def test_generic_milk_prioritizes_plain_dairy_milk(self, shared_engine: SearchEngine) -> None:
+        _, detailed = shared_engine.search_detailed("milk")
+        assert len(detailed) > 0
+        top_names = [r.name.lower() for r in detailed[:5]]
+        assert all("chocolate" not in n and "powder" not in n for n in top_names)
+
+    def test_typo_tolerance_panner_and_milk_chocolaate(self, shared_engine: SearchEngine) -> None:
+        _, paneer_res = shared_engine.search_detailed("panner")
+        assert len(paneer_res) > 0
+        assert any("paneer" in r.name.lower() for r in paneer_res[:5])
+
+        _, choc_res = shared_engine.search_detailed("MILK CHOCOLAATE")
+        assert len(choc_res) > 0
+        assert "chocolate milk" in choc_res[0].name.lower()
+
+    def test_brand_prioritization_godavari_milk(self, shared_engine: SearchEngine) -> None:
+        _, detailed = shared_engine.search_detailed("godavari milk")
+        assert len(detailed) > 0
+        assert detailed[0].brand.lower() == "godavari"
+        assert "milk" in detailed[0].name.lower()
+
+    def test_hard_budget_constraints(self, shared_engine: SearchEngine) -> None:
+        for query, max_p in (("oil under 200", 200.0), ("soap under 50", 50.0)):
+            _, detailed = shared_engine.search_detailed(query)
+            assert len(detailed) > 0
+            assert all(r.price <= max_p for r in detailed)
+        # Catalog has no ghee products, so budget query returns empty cleanly
+        assert shared_engine.search("ghee under 500") == []
+
+    def test_pack_size_matching_atta_5kg(self, shared_engine: SearchEngine) -> None:
+        _, detailed = shared_engine.search_detailed("atta 5kg")
+        assert len(detailed) > 0
+        assert "5 kg" in detailed[0].size.lower()
+
+    def test_cheapest_queries_sort_by_price_within_in_stock_tier(
+        self, shared_engine: SearchEngine
+    ) -> None:
+        for query in ("cheap rice", "cheapest milk"):
+            _, detailed = shared_engine.search_detailed(query)
+            assert len(detailed) > 0
+            in_stock_prices = [r.price for r in detailed if r.is_in_stock]
+            assert in_stock_prices == sorted(in_stock_prices)
+
+    def test_local_language_and_synonym_queries(self, shared_engine: SearchEngine) -> None:
+        for q, expected in (
+            ("paalu", "milk"),
+            ("दूध", "milk"),
+            ("పెరుగు", "curd"),
+            ("kandi pappu", "toor dal"),
+            ("eggplant", "brinjal"),
+            ("red lentils", "masoor dal"),
+            ("munagakaya", "drumstick"),
+        ):
+            _, detailed = shared_engine.search_detailed(q)
+            assert len(detailed) > 0
+            assert expected in detailed[0].name.lower()
+
 
 
