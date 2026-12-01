@@ -12,6 +12,7 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from thelawala_search.data_loader import load_catalog_data, normalize_text, parse_size
+from thelawala_search.log_signals import load_search_log_signals
 from thelawala_search.query_parser import parse_query
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
@@ -174,4 +175,57 @@ class TestQueryParserUnit:
         choc = parse_query("MILK CHOCOLAATE")
         assert choc.is_milk_query is True
         assert choc.wants_flavored_milk is True
+
+
+class TestLogSignalsUnit:
+    """Unit and dataset tests for historical search signal extraction."""
+
+    def test_missing_log_file_raises_file_not_found(self, tmp_path: Path) -> None:
+        with pytest.raises(FileNotFoundError):
+            load_search_log_signals(tmp_path / "missing.jsonl")
+
+    def test_malformed_lines_sponsored_and_browse_weighting(self, tmp_path: Path) -> None:
+        log_file = tmp_path / "search_log.jsonl"
+        log_file.write_text(
+            '{"query": "milk", "results_count": 5, "events": ['
+            '{"sku_id": "S1", "action": "add_to_cart", "source": "search", "position": 1, "sponsored": false},'
+            '{"sku_id": "S2", "action": "click", "source": "search", "position": 2, "sponsored": false},'
+            '{"sku_id": "S3", "action": "add_to_cart", "source": "search", "position": 1, "sponsored": true},'
+            '{"sku_id": "S4", "action": "click", "source": "browse", "position": 1, "sponsored": false}'
+            ']}\n'
+            "not-valid-json\n"
+            '{"query": "   ", "results_count": 0, "events": ['
+            '{"sku_id": "S4", "action": "add_to_cart", "source": "browse", "position": 1, "sponsored": false}'
+            ']}\n',
+            encoding="utf-8",
+        )
+
+        signals = load_search_log_signals(log_file, valid_skus={"S1", "S2", "S3", "S4"})
+        assert signals.valid_records == 2
+        assert signals.malformed_lines == 1
+
+        # Sponsored S3 is excluded
+        assert signals.get_query_affinity("milk", "S3") == 0.0
+        assert signals.get_global_popularity("S3") == 0.0
+
+        # Browse S4 contributes to global popularity, not query affinity
+        assert signals.get_query_affinity("milk", "S4") == 0.0
+        assert signals.get_global_popularity("S4") > 0.0
+
+        # Organic search add_to_cart (S1) outranks click (S2)
+        assert signals.get_query_affinity("milk", "S1") == 1.0
+        assert 0.0 < signals.get_query_affinity("milk", "S2") < 1.0
+        assert signals.get_candidate_skus("milk") == {"S1", "S2"}
+
+    def test_loads_supplied_search_log(self) -> None:
+        df = load_catalog_data(DATA_DIR / "catalog.csv", DATA_DIR / "inventory.csv")
+        valid_skus = set(df["sku_id"])
+        signals = load_search_log_signals(DATA_DIR / "search_log.jsonl", valid_skus=valid_skus)
+
+        assert signals.valid_records == 6500
+        assert signals.malformed_lines == 0
+        assert len(signals.global_sku_scores) > 0
+        assert len(signals.query_sku_scores) > 0
+        assert all(0.0 <= score <= 1.0 for score in signals.global_sku_scores.values())
+
 
