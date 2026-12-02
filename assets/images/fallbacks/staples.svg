@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Staples &amp; Grains">
+  <defs>
+    <linearGradient id="bg-staples" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="16" fill="url(#bg-staples)"/>
+  <path d="M36 42 H84 L79 84 A5 5 0 0 1 74 88 H46 A5 5 0 0 1 41 84 Z" fill="#b45309" opacity="0.2" stroke="#b45309" stroke-width="2.5"/><path d="M44 42 C44 30 76 30 76 42" fill="none" stroke="#b45309" stroke-width="2.5"/><ellipse cx="53" cy="62" rx="4" ry="7" transform="rotate(-20 53 62)" fill="#b45309" opacity="0.8"/><ellipse cx="67" cy="62" rx="4" ry="7" transform="rotate(20 67 62)" fill="#b45309" opacity="0.8"/><ellipse cx="60" cy="72" rx="4" ry="7" fill="#b45309" opacity="0.8"/>
+  <text x="60" y="106" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="600" fill="#b45309">Staples &amp; Grains</text>
+</svg>

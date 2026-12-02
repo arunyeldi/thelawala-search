@@ -15,19 +15,24 @@ if str(_SRC_DIR) not in sys.path:
 
 from thelawala_search import (
     GoldenQueryCase,
+    ImageMapper,
     ParsedQuery,
+    ResolvedProductImage,
     SearchEngine,
     SearchLogSummary,
     SearchResult,
     evaluate_search,
     load_catalog_data,
+    load_image_mapper,
     summarize_search_log,
 )
 
-DATA_DIR = Path(__file__).resolve().parent / "data"
+APP_ROOT = Path(__file__).resolve().parent
+DATA_DIR = APP_ROOT / "data"
 CATALOG_PATH = DATA_DIR / "catalog.csv"
 INVENTORY_PATH = DATA_DIR / "inventory.csv"
 LOG_PATH = DATA_DIR / "search_log.jsonl"
+IMAGE_MANIFEST_PATH = DATA_DIR / "product_images.csv"
 
 EXAMPLE_QUERIES: tuple[str, ...] = (
     "milk",
@@ -190,6 +195,9 @@ _DESIGN_SYSTEM_CSS = """
 }
 
 .tw-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
     padding: 0.9rem 1rem;
     border-radius: var(--tw-radius-md);
     background: var(--tw-surface-card);
@@ -203,6 +211,46 @@ _DESIGN_SYSTEM_CSS = """
     transform: translateY(-2px);
     box-shadow: var(--tw-shadow-hover);
     border-color: var(--tw-border-strong);
+}
+
+.tw-card-thumb {
+    width: 84px;
+    height: 84px;
+    aspect-ratio: 1 / 1;
+    flex-shrink: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    background: linear-gradient(135deg, rgba(15, 118, 110, 0.08), rgba(255, 255, 255, 0.65));
+    border: 1px solid var(--tw-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.tw-card-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    padding: 3px;
+}
+
+.tw-card-thumb-emoji {
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.tw-card-body {
+    flex: 1;
+    min-width: 0;
+}
+
+@media (max-width: 640px) {
+    .tw-card-thumb {
+        width: 68px;
+        height: 68px;
+    }
 }
 
 .tw-card-header {
@@ -491,6 +539,21 @@ def _get_engine(signatures: tuple[tuple[str, int, int], ...]) -> SearchEngine:
     )
 
 
+def _image_manifest_signature() -> tuple[str, int, int]:
+    """Return (path, mtime_ns, size) signature for the SKU image manifest."""
+    if IMAGE_MANIFEST_PATH.exists():
+        stat = IMAGE_MANIFEST_PATH.stat()
+        return (str(IMAGE_MANIFEST_PATH), stat.st_mtime_ns, stat.st_size)
+    return (str(IMAGE_MANIFEST_PATH), 0, 0)
+
+
+@st.cache_resource(show_spinner=False)
+def _get_image_mapper(signature: tuple[str, int, int]) -> ImageMapper:
+    """Load and cache the SKU-to-image mapper once per manifest version."""
+    _ = signature
+    return load_image_mapper(manifest_path=IMAGE_MANIFEST_PATH, base_dir=APP_ROOT)
+
+
 def _init_session_state() -> None:
     """Initialize predictable UI session state keys."""
     defaults: dict[str, object] = {
@@ -700,8 +763,12 @@ def _render_status_bar(
     st.markdown(status_html, unsafe_allow_html=True)
 
 
-def _render_product_card(rank: int, item: SearchResult) -> None:
-    """Render a single scannable commerce product card."""
+def _render_product_card(
+    rank: int,
+    item: SearchResult,
+    image_mapper: ImageMapper | None = None,
+) -> None:
+    """Render a single scannable commerce product card with SKU-mapped image."""
     icon = _CATEGORY_ICONS.get(item.category, "🛒")
     stock_label, stock_css = _format_stock_badge(item)
     safe_name = html.escape(item.name)
@@ -716,19 +783,50 @@ def _render_product_card(rank: int, item: SearchResult) -> None:
         else ""
     )
 
+    resolved: ResolvedProductImage | None = (
+        image_mapper.resolve(item.sku_id, item.category)
+        if image_mapper is not None
+        else None
+    )
+    if resolved is not None and resolved.data_uri:
+        alt_text = (
+            f"{safe_name} - {safe_brand} ({safe_size})"
+            if resolved.verified
+            else f"{safe_name} ({safe_cat} category illustration)"
+        )
+        title_attr = (
+            f"Verified product image ({html.escape(resolved.image_source)})"
+            if resolved.verified
+            else f"{safe_cat} category fallback"
+        )
+        thumb_html = (
+            f'<div class="tw-card-thumb" title="{title_attr}">'
+            f'<img src="{resolved.data_uri}" alt="{alt_text}" loading="lazy" />'
+            f"</div>"
+        )
+    else:
+        thumb_html = (
+            f'<div class="tw-card-thumb" aria-label="{safe_cat} icon">'
+            f'<span class="tw-card-thumb-emoji">{icon}</span>'
+            f"</div>"
+        )
+
     st.markdown(
         f"""
         <div class="tw-card">
-            <div class="tw-card-header">
-                <p class="tw-card-title">{icon} {rank}. {safe_name}</p>
-                <span class="tw-card-price">₹{item.price:.2f}</span>
-            </div>
-            <div class="tw-card-meta">
-                <strong>{safe_brand}</strong> {own_brand_html} · {safe_cat} · {safe_size}
-            </div>
-            <div class="tw-badge-row">
-                <span class="tw-stock-pill {stock_css}">{safe_stock}</span>
-                <span class="tw-sku-tag">SKU: {safe_sku}</span>
+            {thumb_html}
+            <div class="tw-card-body">
+                <div class="tw-card-header">
+                    <p class="tw-card-title">{rank}. {safe_name}</p>
+                    <span class="tw-card-price">₹{item.price:.2f}</span>
+                </div>
+                <div class="tw-card-meta">
+                    <strong>{safe_brand}</strong> {own_brand_html} · {safe_cat} · {safe_size}
+                </div>
+                <div class="tw-badge-row">
+                    <span class="tw-stock-pill {stock_css}">{safe_stock}</span>
+                    <span class="tw-sku-tag">SKU: {safe_sku}</span>
+                </div>
             </div>
         </div>
         """,
@@ -888,10 +986,11 @@ def main() -> None:
             _render_empty_state(engine, parsed, has_raw_results=bool(raw_results))
             return
 
+        image_mapper = _get_image_mapper(_image_manifest_signature())
         grid_cols = st.columns(2)
         for idx, item in enumerate(displayed_results):
             with grid_cols[idx % 2]:
-                _render_product_card(rank=idx + 1, item=item)
+                _render_product_card(rank=idx + 1, item=item, image_mapper=image_mapper)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Dairy">
+  <defs>
+    <linearGradient id="bg-dairy" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ccfbf1"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="16" fill="url(#bg-dairy)"/>
+  <rect x="44" y="28" width="32" height="58" rx="5" fill="#0f766e" opacity="0.18" stroke="#0f766e" stroke-width="2.5"/><path d="M48 28 L52 18 H68 L72 28" fill="none" stroke="#0f766e" stroke-width="2.5" stroke-linejoin="round"/><path d="M44 48 Q60 42 76 48 V81 A5 5 0 0 1 71 86 H49 A5 5 0 0 1 44 81 Z" fill="#0f766e" opacity="0.32"/><circle cx="60" cy="64" r="7" fill="#0f766e" opacity="0.85"/>
+  <text x="60" y="106" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="600" fill="#0f766e">Dairy</text>
+</svg>
