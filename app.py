@@ -13,7 +13,16 @@ _SRC_DIR = Path(__file__).resolve().parent / "src"
 if str(_SRC_DIR) not in sys.path:
     sys.path.insert(0, str(_SRC_DIR))
 
-from thelawala_search import ParsedQuery, SearchEngine, SearchResult
+from thelawala_search import (
+    GoldenQueryCase,
+    ParsedQuery,
+    SearchEngine,
+    SearchLogSummary,
+    SearchResult,
+    evaluate_search,
+    load_catalog_data,
+    summarize_search_log,
+)
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 CATALOG_PATH = DATA_DIR / "catalog.csv"
@@ -332,6 +341,145 @@ def _file_signatures() -> tuple[tuple[str, int, int], ...]:
     return tuple(signatures)
 
 
+@st.cache_data(show_spinner=False)
+def _get_analytics_bundle(
+    signatures: tuple[tuple[str, int, int], ...],
+) -> tuple[dict[str, int], SearchLogSummary | None, list[dict[str, object]]]:
+    """Compute cached inventory counts, historical log summary, and IR evaluation rows."""
+    catalog_df = load_catalog_data(CATALOG_PATH, INVENTORY_PATH)
+    stock_counts = {
+        "total_active": int(len(catalog_df)),
+        "in_stock": int((catalog_df["stock_status"] == "in_stock").sum()),
+        "out_of_stock": int((catalog_df["stock_status"] == "out_of_stock").sum()),
+        "unknown": int((catalog_df["stock_status"] == "unknown").sum()),
+    }
+
+    log_summary = summarize_search_log(LOG_PATH) if LOG_PATH.exists() else None
+
+    in_stock = catalog_df[catalog_df["is_in_stock"]]
+
+    def skus_where(mask) -> frozenset[str]:
+        return frozenset(in_stock.loc[mask, "sku_id"].astype(str))
+
+    plain_milk = (
+        in_stock["name_norm"].str.contains(r"\bmilk\b", regex=True)
+        & ~in_stock["name_norm"].str.contains("chocolate|flavoured|powder", regex=True)
+    )
+    rice_mask = (
+        in_stock["name_norm"].str.contains(r"\brice\b", regex=True)
+        & ~in_stock["name_norm"].str.contains("oil", regex=False)
+    )
+    cases = [
+        GoldenQueryCase("milk", skus_where(plain_milk)),
+        GoldenQueryCase("paalu", skus_where(plain_milk)),
+        GoldenQueryCase("दूध", skus_where(plain_milk)),
+        GoldenQueryCase("cheapest milk", skus_where(plain_milk)),
+        GoldenQueryCase("rice", skus_where(rice_mask)),
+        GoldenQueryCase("cheap rice", skus_where(rice_mask)),
+        GoldenQueryCase("shampoo", skus_where(in_stock["name_norm"].str.contains("shampoo"))),
+        GoldenQueryCase("kandi pappu", skus_where(in_stock["name_norm"].str.contains("toor dal"))),
+        GoldenQueryCase("పెరుగు", skus_where(in_stock["name_norm"].str.contains("curd"))),
+        GoldenQueryCase("panner", skus_where(in_stock["name_norm"].str.contains("paneer"))),
+        GoldenQueryCase("MILK CHOCOLAATE", skus_where(in_stock["name_norm"].str.contains("chocolate milk"))),
+        GoldenQueryCase(
+            "godavari milk",
+            skus_where(plain_milk & (in_stock["brand_norm"] == "godavari")),
+        ),
+        GoldenQueryCase("deccan gold oil", skus_where(in_stock["name_norm"].str.contains(r"\boil\b", regex=True))),
+        GoldenQueryCase(
+            "oil under 200",
+            skus_where(in_stock["name_norm"].str.contains(r"\boil\b", regex=True) & (in_stock["price"] <= 200.0)),
+        ),
+        GoldenQueryCase(
+            "atta 5kg",
+            skus_where(
+                in_stock["name_norm"].str.contains("atta")
+                & (in_stock["size_unit"] == "g")
+                & (in_stock["size_value"] == 5000.0)
+            ),
+        ),
+        GoldenQueryCase("eggplant", skus_where(in_stock["name_norm"].str.contains("brinjal"))),
+        GoldenQueryCase("red lentils", skus_where(in_stock["name_norm"].str.contains("masoor dal"))),
+        GoldenQueryCase("munagakaya", skus_where(in_stock["name_norm"].str.contains("drumstick"))),
+        GoldenQueryCase("ghee under 500", frozenset(), expect_empty=True),
+        GoldenQueryCase("fish", frozenset(), expect_empty=True),
+        GoldenQueryCase("phone recharge", frozenset(), expect_empty=True),
+        GoldenQueryCase("xyz123random", frozenset(), expect_empty=True),
+        GoldenQueryCase("", frozenset(), expect_empty=True),
+    ]
+
+    engine = _get_engine(signatures)
+    eval_rows: list[dict[str, object]] = []
+    for mode in ("lexical", "fuzzy", "hybrid", "full"):
+        report = evaluate_search(engine, cases, mode=mode)
+        eval_rows.append(
+            {
+                "Mode": mode.title(),
+                "Precision@10": report.precision_at_k,
+                "Recall@10": report.recall_at_k,
+                "NDCG@10": report.ndcg_at_k,
+                "MRR": report.mrr,
+                "Zero-Result Rate": report.zero_result_rate,
+                "Success Rate": report.search_success_rate,
+            }
+        )
+    return stock_counts, log_summary, eval_rows
+
+
+def _render_analytics_tab(signatures: tuple[tuple[str, int, int], ...]) -> None:
+    """Render historical dataset analytics and reproducible retrieval-quality metrics."""
+    stock_counts, log_summary, eval_rows = _get_analytics_bundle(signatures)
+
+    st.subheader("Retrieval Quality Evaluation (23 Rule-Defined Golden Queries)")
+    st.caption(
+        "Reproducible live comparison across retrieval stages on rule-defined relevance judgments "
+        "(clearly distinct from human shopper labels)."
+    )
+    st.dataframe(eval_rows, use_container_width=True, hide_index=True)
+
+    st.subheader("Catalog & Inventory Health")
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Active / Indexed SKUs", stock_counts["total_active"])
+    c2.metric("In Stock", stock_counts["in_stock"])
+    c3.metric("Out of Stock", stock_counts["out_of_stock"])
+    c4.metric("Unknown Stock", stock_counts["unknown"])
+
+    if log_summary is None:
+        st.info("No historical search_log.jsonl file found.")
+        return
+
+    st.subheader("Historical Search Log Snapshot (Static Dataset)")
+    st.caption(
+        "Derived from the supplied data/search_log.jsonl file (static snapshot, not real-time telemetry)."
+    )
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Historical Searches", f"{log_summary.total_searches:,}")
+    m2.metric("Zero-Result Searches", f"{log_summary.zero_result_searches:,}")
+    m3.metric("Historical Success Rate", f"{log_summary.search_success_rate * 100:.1f}%")
+    m4.metric("Sponsored Excluded", f"{log_summary.sponsored_events:,}")
+
+    left, right = st.columns(2)
+    with left:
+        st.markdown("**Event Attribution (B7 Signal Policy)**")
+        st.dataframe(
+            [
+                {"Signal Type": "Organic Search Clicks", "Events": log_summary.organic_search_clicks},
+                {"Signal Type": "Organic Search Add-to-Cart", "Events": log_summary.organic_search_carts},
+                {"Signal Type": "Browse Interactions", "Events": log_summary.browse_events},
+                {"Signal Type": "Sponsored (Excluded)", "Events": log_summary.sponsored_events},
+            ],
+            use_container_width=True,
+            hide_index=True,
+        )
+    with right:
+        st.markdown("**Top 10 Historical Queries**")
+        st.dataframe(
+            [{"Query": q, "Count": cnt} for q, cnt in log_summary.top_queries],
+            use_container_width=True,
+            hide_index=True,
+        )
+
+
 @st.cache_resource(show_spinner="Loading catalog and building search index...")
 def _get_engine(signatures: tuple[tuple[str, int, int], ...]) -> SearchEngine:
     """Initialize and cache SearchEngine once per dataset version."""
@@ -640,8 +788,9 @@ def main() -> None:
     _inject_design_system()
     _init_session_state()
 
+    signatures = _file_signatures()
     try:
-        engine = _get_engine(_file_signatures())
+        engine = _get_engine(signatures)
     except (FileNotFoundError, ValueError) as exc:
         st.error(
             f"Unable to load catalog datasets: {html.escape(str(exc))}. "
@@ -651,92 +800,98 @@ def main() -> None:
 
     _render_hero()
 
-    with st.form("search_form", clear_on_submit=False):
-        input_col, search_col, clear_col = st.columns(
-            [6.2, 1.2, 1.0], vertical_alignment="bottom"
-        )
-        with input_col:
-            st.text_input(
-                "Search groceries",
-                key="search_query",
-                label_visibility="collapsed",
-                placeholder="🔍 Search milk, paalu, दूध, godavari milk, oil under 200, atta 5kg...",
+    search_tab, analytics_tab = st.tabs(["🛒 Grocery Search", "📊 Analytics & Quality"])
+
+    with analytics_tab:
+        _render_analytics_tab(signatures)
+
+    with search_tab:
+        with st.form("search_form", clear_on_submit=False):
+            input_col, search_col, clear_col = st.columns(
+                [6.2, 1.2, 1.0], vertical_alignment="bottom"
             )
-        with search_col:
-            st.form_submit_button("Search", type="primary", use_container_width=True)
-        with clear_col:
-            st.form_submit_button("Clear", use_container_width=True, on_click=_clear_query)
+            with input_col:
+                st.text_input(
+                    "Search groceries",
+                    key="search_query",
+                    label_visibility="collapsed",
+                    placeholder="🔍 Search milk, paalu, दूध, godavari milk, oil under 200, atta 5kg...",
+                )
+            with search_col:
+                st.form_submit_button("Search", type="primary", use_container_width=True)
+            with clear_col:
+                st.form_submit_button("Clear", use_container_width=True, on_click=_clear_query)
 
-    _render_query_chips(engine.categories)
+        _render_query_chips(engine.categories)
 
-    query = st.session_state.search_query
-    if not query.strip():
-        st.info(
-            "Enter a product name, local-language term, brand, budget, or pack size above, "
-            "or select one of the verified example pills."
-        )
-        return
+        query = st.session_state.search_query
+        if not query.strip():
+            st.info(
+                "Enter a product name, local-language term, brand, budget, or pack size above, "
+                "or select one of the verified example pills."
+            )
+            return
 
-    _record_recent_search(query)
+        _record_recent_search(query)
 
-    t_start = time.perf_counter()
-    parsed, raw_results = engine.search_detailed(query)
-    latency_ms = (time.perf_counter() - t_start) * 1000.0
+        t_start = time.perf_counter()
+        parsed, raw_results = engine.search_detailed(query)
+        latency_ms = (time.perf_counter() - t_start) * 1000.0
 
-    categories = ["All categories", *sorted({r.category for r in raw_results})]
-    brands = ["All brands", *sorted({r.brand for r in raw_results})]
-    if st.session_state.filter_category not in categories:
-        st.session_state.filter_category = "All categories"
-    if st.session_state.filter_brand not in brands:
-        st.session_state.filter_brand = "All brands"
+        categories = ["All categories", *sorted({r.category for r in raw_results})]
+        brands = ["All brands", *sorted({r.brand for r in raw_results})]
+        if st.session_state.filter_category not in categories:
+            st.session_state.filter_category = "All categories"
+        if st.session_state.filter_brand not in brands:
+            st.session_state.filter_brand = "All brands"
 
-    if raw_results:
-        c_sort, c_cat, c_brand, c_stock, c_reset = st.columns(
-            [2, 1.8, 1.8, 1.3, 1.1], vertical_alignment="bottom"
-        )
-        sort_choice = c_sort.selectbox("Sort by", _SORT_OPTIONS, key="sort_option")
-        cat_choice = c_cat.selectbox("Category", categories, key="filter_category")
-        brand_choice = c_brand.selectbox("Brand", brands, key="filter_brand")
-        in_stock_only = c_stock.toggle("In stock only", key="filter_in_stock")
-        c_reset.button("Clear filters", use_container_width=True, on_click=_clear_filters)
+        if raw_results:
+            c_sort, c_cat, c_brand, c_stock, c_reset = st.columns(
+                [2, 1.8, 1.8, 1.3, 1.1], vertical_alignment="bottom"
+            )
+            sort_choice = c_sort.selectbox("Sort by", _SORT_OPTIONS, key="sort_option")
+            cat_choice = c_cat.selectbox("Category", categories, key="filter_category")
+            brand_choice = c_brand.selectbox("Brand", brands, key="filter_brand")
+            in_stock_only = c_stock.toggle("In stock only", key="filter_in_stock")
+            c_reset.button("Clear filters", use_container_width=True, on_click=_clear_filters)
 
-        displayed_results = _apply_result_controls(
-            raw_results,
-            sort_option=sort_choice,
-            in_stock_only=in_stock_only,
-            selected_category=cat_choice,
-            selected_brand=brand_choice,
-        )
-    else:
-        displayed_results = []
+            displayed_results = _apply_result_controls(
+                raw_results,
+                sort_option=sort_choice,
+                in_stock_only=in_stock_only,
+                selected_category=cat_choice,
+                selected_brand=brand_choice,
+            )
+        else:
+            displayed_results = []
 
-    _render_status_bar(len(displayed_results), len(raw_results), latency_ms, parsed)
+        _render_status_bar(len(displayed_results), len(raw_results), latency_ms, parsed)
 
-    with st.expander("Search Intelligence & Parsed Intent (Debug View)", expanded=False):
-        st.json(
-            {
-                "raw_query": parsed.raw_query,
-                "expanded_query": parsed.expanded_query,
-                "tokens": list(parsed.tokens),
-                "brand": parsed.brand,
-                "min_price": parsed.min_price,
-                "max_price": parsed.max_price,
-                "sort_by_price": parsed.sort_by_price,
-                "target_size_value": parsed.target_size_value,
-                "target_size_unit": parsed.target_size_unit,
-                "is_milk_query": parsed.is_milk_query,
-                "wants_flavored_milk": parsed.wants_flavored_milk,
-            }
-        )
+        with st.expander("Search Intelligence & Parsed Intent (Debug View)", expanded=False):
+            st.json(
+                {
+                    "raw_query": parsed.raw_query,
+                    "expanded_query": parsed.expanded_query,
+                    "tokens": list(parsed.tokens),
+                    "brand": parsed.brand,
+                    "min_price": parsed.min_price,
+                    "max_price": parsed.max_price,
+                    "sort_by_price": parsed.sort_by_price,
+                    "target_size_value": parsed.target_size_value,
+                    "target_size_unit": parsed.target_size_unit,
+                    "is_milk_query": parsed.is_milk_query,
+                    "wants_flavored_milk": parsed.wants_flavored_milk,
+                }
+            )
 
-    if not displayed_results:
-        _render_empty_state(engine, parsed, has_raw_results=bool(raw_results))
-        return
+        if not displayed_results:
+            _render_empty_state(engine, parsed, has_raw_results=bool(raw_results))
+            return
 
-    grid_cols = st.columns(2)
-    for idx, item in enumerate(displayed_results):
-        with grid_cols[idx % 2]:
-            _render_product_card(rank=idx + 1, item=item)
+        grid_cols = st.columns(2)
+        for idx, item in enumerate(displayed_results):
+            with grid_cols[idx % 2]:
+                _render_product_card(rank=idx + 1, item=item)
 
 
 if __name__ == "__main__":

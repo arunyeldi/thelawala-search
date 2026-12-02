@@ -21,6 +21,7 @@ from thelawala_search import (
     load_catalog_data,
     parse_query,
     run_batch,
+    summarize_search_log,
 )
 from thelawala_search.batch import main as batch_main
 from thelawala_search.data_loader import normalize_text, parse_size
@@ -496,6 +497,10 @@ class TestStreamlitUI:
         assert not at.exception
         assert "fish" in at.warning[0].value
 
+        # Verify Analytics & Quality tab renders evaluation and log tables
+        assert len(at.tabs) == 2
+        assert len(at.dataframe) == 3
+
         # Clear query button
         [b for b in at.button if b.label == "Clear"][0].click().run()
         assert not at.exception
@@ -599,6 +604,32 @@ class TestQueryAssistance:
         unsupported_rec = shared_engine.suggest_recovery("xyz123random")
         assert len(unsupported_rec) > 0
         assert all(len(shared_engine.search(q, limit=1)) > 0 for q in unsupported_rec)
+
+
+class TestSearchAnalytics:
+    """Tests for historical search-log analytics summary."""
+
+    def test_summarize_supplied_search_log(self) -> None:
+        summary = summarize_search_log(DATA_DIR / "search_log.jsonl")
+        assert summary.total_searches == 6500
+        assert summary.zero_result_searches == 819
+        assert summary.successful_searches == 5681
+        assert summary.blank_queries == 161
+        assert summary.malformed_lines == 0
+        assert summary.total_events == 5910
+        assert summary.sponsored_events == 708
+        assert summary.browse_events == 2607
+        assert summary.organic_search_clicks == 1273
+        assert summary.organic_search_carts == 1322
+        assert (
+            summary.sponsored_events
+            + summary.browse_events
+            + summary.organic_search_clicks
+            + summary.organic_search_carts
+            == summary.total_events
+        )
+        assert len(summary.top_queries) == 10
+
 
 
 
