@@ -11,6 +11,12 @@ from thelawala_search.engine import (
     SearchResult,
     evaluate_search,
 )
+from thelawala_search.image_mapper import (
+    ImageMapper,
+    ProductImageRecord,
+    ResolvedProductImage,
+    load_image_mapper,
+)
 from thelawala_search.log_signals import (
     SearchLogSignals,
     SearchLogSummary,
@@ -22,8 +28,11 @@ from thelawala_search.query_parser import ParsedQuery, parse_query
 __all__ = [
     "EvaluationReport",
     "GoldenQueryCase",
+    "ImageMapper",
     "ParsedQuery",
+    "ProductImageRecord",
     "QueryEvaluation",
+    "ResolvedProductImage",
     "RetrievalMode",
     "SearchEngine",
     "SearchLogSignals",
@@ -31,6 +40,7 @@ __all__ = [
     "SearchResult",
     "evaluate_search",
     "load_catalog_data",
+    "load_image_mapper",
     "load_search_log_signals",
     "normalize_text",
     "parse_query",

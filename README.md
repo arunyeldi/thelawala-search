@@ -22,9 +22,15 @@ In the assignment problem statement, legacy search failed on ~43% of queries bec
 ```text
 thelawala-search/
 │
+├── assets/
+│   └── images/
+│       ├── fallbacks/        # 10 teal-aligned category SVG fallbacks (+ default.svg)
+│       └── products/         # Compressed, verified WebP product thumbnails
+│
 ├── data/
 │   ├── catalog.csv           # 1,100 products (SKU0001–SKU1100)
 │   ├── inventory.csv         # 1,070 stock records
+│   ├── product_images.csv    # SKU-based image manifest & verification metadata
 │   └── search_log.jsonl      # 6,500 historical search sessions
 │
 ├── src/
@@ -33,10 +39,13 @@ thelawala-search/
 │       ├── batch.py          # Batch search CLI & JSONL runner
 │       ├── data_loader.py    # CSV validation, cleaning, unit normalization, stock status
 │       ├── engine.py         # Inverted index, BM25, RapidFuzz, B1–B7, evaluation, suggestions
+│       ├── image_enrichment.py # Offline Open Food Facts enrichment & SVG fallback generator
+│       ├── image_mapper.py   # O(1) SKU-to-image resolver, path validation, fallback handling
 │       ├── log_signals.py    # Search-log relevance signals & log analytics summary
 │       └── query_parser.py   # Multilingual aliases, brand, budget, pack-size & intent parser
 │
 ├── tests/
+│   ├── test_images.py        # SKU image mapping, verification, fallback & UI card tests
 │   └── test_search.py        # 34 automated unit, integration, UI, evaluation & 20k-scale tests
 │
 ├── AI_USAGE.md
@@ -161,4 +170,50 @@ Measured across 20 representative queries (10 warm-up/timed iterations on 1.1k; 
 1. **Duplicate `(name, brand, size)` SKUs:** 251 duplicate groups exist across suppliers; currently all matching SKUs can appear in the top 10 rather than collapsing by lowest-priced supplier.
 2. **Rule-based golden evaluation:** Evaluation judgments are deterministic catalog predicates rather than human-annotated click/relevance labels.
 3. **Static alias dictionary:** Telugu/Hindi mappings in `query_parser.py` are explicit rules; unseen transliterations rely on RapidFuzz (`>= 82.0`).
-4. **No product images in source data:** Cards use category icons rather than external unverified product URLs.
+4. **Synthetic brand-product combinations:** Because `catalog.csv` is synthetic, private-label SKUs (`Thela Fresh`, `Thela Select`), generic produce (`Farm Fresh`, `Local Harvest`), and synthetic cross-brand combinations cannot be matched to real manufacturer photos and intentionally display category fallback illustrations.
+
+---
+
+## 10. Product Image Enrichment & SKU-Based Mapping
+
+### Image Enrichment Architecture
+- **Strict Search/Image Decoupling:** `SearchEngine` (`engine.py`) has zero dependency on images, keeping query latency (~1 ms) and index construction unaffected.
+- **Offline Enrichment (`image_enrichment.py`):** Runs separately from customer searches to match SKUs, verify product identity, cache thumbnails, and emit `data/product_images.csv`.
+- **Runtime Resolution (`image_mapper.py` + `app.py`):** `ImageMapper` loads `data/product_images.csv` once via `@st.cache_resource` into an O(1) `sku_id` lookup dictionary and caches base64 data URIs in memory per unique asset file.
+
+```powershell
+# Re-run offline enrichment (with remote Open Food Facts verification)
+python -m thelawala_search.image_enrichment
+
+# Regenerate category fallback SVGs only (offline)
+python -m thelawala_search.image_enrichment --no-remote
+```
+
+### Image Source Policy
+1. **Legitimate, openly licensed product sources:** Real-world packaged SKUs are queried against the Open Food Facts public database (`image_front_url` / `image_front_small_url`) using an explicit `User-Agent`.
+2. **No invented URLs or unverified scraping:** Image URLs are never guessed or fabricated, and search-engine image scraping without license verification is avoided.
+3. **Private-label & generic items:** Fictional own-brand SKUs (`Thela Fresh`, `Thela Select`) and generic produce (`Farm Fresh`, `Local Harvest`) are never falsely matched to third-party brand photos.
+
+### Verification Process
+`score_product_match()` evaluates each candidate across multiple attributes:
+- **Brand:** Exact token containment or RapidFuzz `token_set_ratio >= 88`.
+- **Product Name:** Core token overlap (`>= 75%` for `verified`) plus fuzzy similarity, preventing cross-product mismatches (e.g., `Tea` vs. `Coffee`).
+- **Pack Size & Category:** Canonical unit/size comparison via `parse_size()` and category token alignment.
+- **Statuses in `data/product_images.csv`:**
+  - `verified` (`verified=True`, `match_confidence >= 0.85`): Confirmed match, cached locally and displayed as the product photo.
+  - `needs_review` (`verified=False`, `0.60 <= match_confidence < 0.85`): Candidate recorded for human review; customer UI displays the category fallback.
+  - `fallback` (`verified=False`): Private-label, generic, or unmatched SKUs; displays the category SVG.
+  - `missing` (`verified=False`): Missing/invalid path or unknown SKU; degrades gracefully to category/default SVG.
+
+### Local Caching Strategy
+- Verified product images are resized to max `320x320` and compressed as **WebP** (`assets/images/products/<sha1>.webp`), deduplicated by image URL so supplier-duplicate SKUs share one cached file.
+- All assets are committed to the repository so **Streamlit Cloud** serves cards with **zero external HTTP requests** at render time.
+- `_is_safe_asset_path()` blocks path traversal (`..`), absolute paths, unsupported extensions, and empty/missing files.
+
+### Fallback Behavior
+- 10 teal-aligned category SVG illustrations (`assets/images/fallbacks/<category>.svg`) plus `default.svg` guarantee every card renders a crisp `1:1` (`84x84 px`) visual with `loading="lazy"` and accessible `alt` text.
+- If a manifest file is absent or a verified image file is missing on disk, `ImageMapper.resolve()` falls back to the category SVG (or category emoji if SVGs are absent).
+
+### Image Attribution & Licensing Approach
+- **Open Food Facts product photos:** Attributed in `data/product_images.csv` (`license` column) under **CC BY-SA 3.0 / ODbL**.
+- **Category fallback SVGs:** Authored in-house for Thelawala Grocery Search (`internal-svg`).
