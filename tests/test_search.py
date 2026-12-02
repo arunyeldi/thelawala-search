@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+from streamlit.testing.v1 import AppTest
 
 SRC_DIR = Path(__file__).resolve().parents[1] / "src"
 if str(SRC_DIR) not in sys.path:
@@ -444,6 +445,55 @@ class TestBackendAcceptanceAndScalability:
         for q in ("milk", "panner", "oil under 200", "godavari milk", "atta 5kg"):
             res = engine_20k.search(q)
             assert 1 <= len(res) <= 10
+
+
+class TestStreamlitUI:
+    """UI integration tests using Streamlit AppTest on app.py."""
+
+    APP_PATH = str(Path(__file__).resolve().parents[1] / "app.py")
+
+    def test_landing_search_clear_filters_and_empty_states(self) -> None:
+        at = AppTest.from_file(self.APP_PATH, default_timeout=30)
+        at.run()
+        assert not at.exception
+        assert len(at.info) >= 1
+
+        # Search via form
+        at.text_input[0].set_value("godavari milk")
+        [b for b in at.button if b.label == "Search"][0].click().run()
+        assert not at.exception
+        assert "godavari milk" in at.session_state["recent_searches"]
+        assert any("tw-status-bar" in m.value and "\n" not in m.value for m in at.markdown)
+
+        # Toggle In stock only and sort by Price
+        at.toggle[0].set_value(True).run()
+        assert not at.exception
+        at.selectbox[0].select("Price: Low to High").run()
+        assert not at.exception
+
+        # Clear filters
+        [b for b in at.button if b.label == "Clear filters"][0].click().run()
+        assert not at.exception
+        assert at.session_state["sort_option"] == "Relevance (Default)"
+        assert at.session_state["filter_in_stock"] is False
+
+        # Budget empty state
+        at.text_input[0].set_value("oil under 5")
+        [b for b in at.button if b.label == "Search"][0].click().run()
+        assert not at.exception
+        assert "under ₹5" in at.warning[0].value
+
+        # Unsupported query empty state
+        at.text_input[0].set_value("fish")
+        [b for b in at.button if b.label == "Search"][0].click().run()
+        assert not at.exception
+        assert "fish" in at.warning[0].value
+
+        # Clear query button
+        [b for b in at.button if b.label == "Clear"][0].click().run()
+        assert not at.exception
+        assert at.session_state["search_query"] == ""
+
 
 
 
