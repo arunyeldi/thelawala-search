@@ -102,6 +102,8 @@ class SearchEngine:
         self._idf: dict[str, float] = {}
         self._avg_doc_length: float = 1.0
         self._known_brands: tuple[str, ...] = ()
+        self._categories: tuple[str, ...] = ()
+        self._suggestion_terms: tuple[str, ...] = ()
         self._build_index(catalog_df)
 
     @classmethod
@@ -128,6 +130,11 @@ class SearchEngine:
     def known_brands(self) -> tuple[str, ...]:
         """Return distinct normalized brands present in the catalog."""
         return self._known_brands
+
+    @property
+    def categories(self) -> tuple[str, ...]:
+        """Return distinct display category names present in the catalog."""
+        return self._categories
 
     def _build_index(self, catalog_df: pd.DataFrame) -> None:
         """Build lightweight product records, inverted index, and BM25 IDF."""
@@ -202,6 +209,21 @@ class SearchEngine:
             for tok, doc_ids in self._inverted_index.items()
         }
         self._known_brands = tuple(sorted(brands))
+        self._categories = tuple(sorted({prod.category for prod in self._products if prod.category}))
+
+        seen_terms: set[str] = set()
+        suggestions: list[str] = []
+        for term in (
+            *(prod.name_norm for prod in self._products),
+            *sorted(brands),
+            *(prod.category.lower() for prod in self._products if prod.category),
+            *sorted(self._log_signals.query_sku_scores.keys()),
+        ):
+            cleaned = term.strip()
+            if cleaned and cleaned not in seen_terms:
+                seen_terms.add(cleaned)
+                suggestions.append(cleaned)
+        self._suggestion_terms = tuple(suggestions)
 
     def _compute_bm25(self, parsed: ParsedQuery) -> dict[int, float]:
         """Compute field-weighted BM25 scores for candidate documents."""
@@ -444,6 +466,68 @@ class SearchEngine:
         """Return at most 10 ranked catalog SKU IDs for the given query."""
         _, results = self.search_detailed(query, limit=limit, mode=mode)
         return [item.sku_id for item in results]
+
+    def suggest_queries(self, prefix: str | None, limit: int = 6) -> list[str]:
+        """Return fast prefix, substring, and typo-tolerant query suggestions."""
+        capped = max(1, min(limit, 12))
+        norm = normalize_text(prefix)
+        if not norm:
+            return list(self._suggestion_terms[:capped])
+
+        prefix_matches: list[str] = []
+        substr_matches: list[str] = []
+        for term in self._suggestion_terms:
+            if term.startswith(norm):
+                prefix_matches.append(term)
+            elif norm in term:
+                substr_matches.append(term)
+
+        combined = prefix_matches + substr_matches
+        if len(combined) >= capped:
+            return combined[:capped]
+
+        seen = set(combined)
+        fuzzy_ranked: list[tuple[float, str]] = []
+        for term in self._suggestion_terms:
+            if term in seen:
+                continue
+            sim = fuzz.ratio(norm, term)
+            if sim >= 72.0:
+                fuzzy_ranked.append((sim, term))
+        fuzzy_ranked.sort(key=lambda item: (-item[0], item[1]))
+        for _, term in fuzzy_ranked:
+            combined.append(term)
+            if len(combined) >= capped:
+                break
+        return combined[:capped]
+
+    def suggest_recovery(self, query: str | None, limit: int = 5) -> list[str]:
+        """Suggest relaxed or related queries when a search yields zero results."""
+        capped = max(1, min(limit, 8))
+        parsed = parse_query(query, self._known_brands)
+        suggestions: list[str] = []
+
+        # If a budget constraint caused 0 results, suggest the unconstrained query
+        if (parsed.max_price is not None or parsed.min_price is not None) and parsed.tokens:
+            relaxed = " ".join(parsed.tokens)
+            if self.search(relaxed, limit=1):
+                suggestions.append(relaxed)
+
+        # Add fuzzy-nearest catalog/popular terms for each query token
+        for tok in parsed.tokens:
+            for candidate in self.suggest_queries(tok, limit=capped):
+                if candidate not in suggestions and self.search(candidate, limit=1):
+                    suggestions.append(candidate)
+                if len(suggestions) >= capped:
+                    return suggestions
+
+        if not suggestions:
+            for starter in ("milk", "rice", "toor dal", "sunflower oil", "atta"):
+                if self.search(starter, limit=1):
+                    suggestions.append(starter)
+                if len(suggestions) >= capped:
+                    break
+        return suggestions[:capped]
 
 
 @dataclass(frozen=True)

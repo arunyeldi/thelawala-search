@@ -354,6 +354,8 @@ def _init_session_state() -> None:
         "filter_brand": "All brands",
         "example_pill": None,
         "recent_pill": None,
+        "category_pill": None,
+        "recovery_pill": None,
     }
     for key, val in defaults.items():
         if key not in st.session_state:
@@ -378,6 +380,8 @@ def _on_example_pill_change() -> None:
     if selected:
         st.session_state.search_query = selected
         st.session_state.recent_pill = None
+        st.session_state.category_pill = None
+        st.session_state.recovery_pill = None
 
 
 def _on_recent_pill_change() -> None:
@@ -386,6 +390,28 @@ def _on_recent_pill_change() -> None:
     if selected:
         st.session_state.search_query = selected
         st.session_state.example_pill = None
+        st.session_state.category_pill = None
+        st.session_state.recovery_pill = None
+
+
+def _on_category_pill_change() -> None:
+    """Apply selected category pill to search_query."""
+    selected = st.session_state.get("category_pill")
+    if selected:
+        st.session_state.search_query = selected
+        st.session_state.example_pill = None
+        st.session_state.recent_pill = None
+        st.session_state.recovery_pill = None
+
+
+def _on_recovery_pill_change() -> None:
+    """Apply selected zero-result recovery pill to search_query."""
+    selected = st.session_state.get("recovery_pill")
+    if selected:
+        st.session_state.search_query = selected
+        st.session_state.example_pill = None
+        st.session_state.recent_pill = None
+        st.session_state.category_pill = None
 
 
 def _clear_query() -> None:
@@ -393,6 +419,8 @@ def _clear_query() -> None:
     st.session_state.search_query = ""
     st.session_state.example_pill = None
     st.session_state.recent_pill = None
+    st.session_state.category_pill = None
+    st.session_state.recovery_pill = None
 
 
 def _clear_filters() -> None:
@@ -456,8 +484,8 @@ def _render_hero() -> None:
     )
 
 
-def _render_query_chips() -> None:
-    """Render compact native st.pills for verified examples and recent searches."""
+def _render_query_chips(categories: tuple[str, ...]) -> None:
+    """Render compact native st.pills for examples, categories, and recent searches."""
     st.markdown('<div class="tw-section-label">Try an example</div>', unsafe_allow_html=True)
     st.pills(
         "Try an example",
@@ -467,6 +495,17 @@ def _render_query_chips() -> None:
         label_visibility="collapsed",
         on_change=_on_example_pill_change,
     )
+
+    if categories:
+        st.markdown('<div class="tw-section-label">Browse by category</div>', unsafe_allow_html=True)
+        st.pills(
+            "Browse by category",
+            options=categories,
+            selection_mode="single",
+            key="category_pill",
+            label_visibility="collapsed",
+            on_change=_on_category_pill_change,
+        )
 
     recent: list[str] = st.session_state.recent_searches
     if recent:
@@ -549,8 +588,12 @@ def _render_product_card(rank: int, item: SearchResult) -> None:
     )
 
 
-def _render_empty_state(parsed: ParsedQuery, has_raw_results: bool) -> None:
-    """Display tailored, actionable guidance when no products are shown."""
+def _render_empty_state(
+    engine: SearchEngine,
+    parsed: ParsedQuery,
+    has_raw_results: bool,
+) -> None:
+    """Display tailored, actionable guidance and recovery pills when no products match."""
     if has_raw_results:
         st.warning(
             "No products match your active filters. Try resetting filters or turning off 'In stock only'."
@@ -566,14 +609,25 @@ def _render_empty_state(parsed: ParsedQuery, has_raw_results: bool) -> None:
         )
         st.warning(
             f"No matching products found {budget_desc}. "
-            "Try increasing your budget or searching without a price limit."
+            "Try increasing your budget or selecting a suggested search below."
         )
-        return
+    else:
+        st.warning(
+            f"No products found for '{parsed.raw_query}'. "
+            "We may not carry this item — try one of the suggested groceries below."
+        )
 
-    st.warning(
-        f"No products found for '{parsed.raw_query}'. "
-        "We may not carry this item — try searching groceries like milk, rice, atta, dal, oil, or vegetables."
-    )
+    recovery_options = engine.suggest_recovery(parsed.raw_query)
+    if recovery_options:
+        st.markdown('<div class="tw-section-label">Try instead</div>', unsafe_allow_html=True)
+        st.pills(
+            "Try instead",
+            options=recovery_options,
+            selection_mode="single",
+            key="recovery_pill",
+            label_visibility="collapsed",
+            on_change=_on_recovery_pill_change,
+        )
 
 
 def main() -> None:
@@ -613,7 +667,7 @@ def main() -> None:
         with clear_col:
             st.form_submit_button("Clear", use_container_width=True, on_click=_clear_query)
 
-    _render_query_chips()
+    _render_query_chips(engine.categories)
 
     query = st.session_state.search_query
     if not query.strip():
@@ -676,7 +730,7 @@ def main() -> None:
         )
 
     if not displayed_results:
-        _render_empty_state(parsed, has_raw_results=bool(raw_results))
+        _render_empty_state(engine, parsed, has_raw_results=bool(raw_results))
         return
 
     grid_cols = st.columns(2)

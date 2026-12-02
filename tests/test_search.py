@@ -580,6 +580,28 @@ class TestSearchEvaluation:
         assert hybrid_report.search_success_rate >= fuzzy_report.search_success_rate
 
 
+class TestQueryAssistance:
+    """Tests for precomputed autocomplete suggestions and zero-result recovery."""
+
+    def test_suggest_queries_prefix_typo_and_empty(self, shared_engine: SearchEngine) -> None:
+        assert len(shared_engine.suggest_queries("", limit=5)) == 5
+        godavari = shared_engine.suggest_queries("goda", limit=5)
+        assert "godavari" in godavari
+        typo = shared_engine.suggest_queries("panner", limit=5)
+        assert "paneer" in typo
+
+    def test_suggest_recovery_for_tight_budget_and_unsupported(
+        self, shared_engine: SearchEngine
+    ) -> None:
+        budget_rec = shared_engine.suggest_recovery("oil under 5")
+        assert "oil" in budget_rec
+
+        unsupported_rec = shared_engine.suggest_recovery("xyz123random")
+        assert len(unsupported_rec) > 0
+        assert all(len(shared_engine.search(q, limit=1)) > 0 for q in unsupported_rec)
+
+
+
 
 
 
