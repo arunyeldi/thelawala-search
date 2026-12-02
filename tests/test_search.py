@@ -14,7 +14,14 @@ SRC_DIR = Path(__file__).resolve().parents[1] / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from thelawala_search import SearchEngine, load_catalog_data, parse_query, run_batch
+from thelawala_search import (
+    GoldenQueryCase,
+    SearchEngine,
+    evaluate_search,
+    load_catalog_data,
+    parse_query,
+    run_batch,
+)
 from thelawala_search.batch import main as batch_main
 from thelawala_search.data_loader import normalize_text, parse_size
 from thelawala_search.log_signals import load_search_log_signals
@@ -493,6 +500,85 @@ class TestStreamlitUI:
         [b for b in at.button if b.label == "Clear"][0].click().run()
         assert not at.exception
         assert at.session_state["search_query"] == ""
+
+
+def _build_rule_defined_golden_cases(catalog_df: pd.DataFrame) -> list[GoldenQueryCase]:
+    """Construct rule-defined golden relevance judgments from catalog attributes."""
+    in_stock = catalog_df[catalog_df["is_in_stock"]]
+
+    def skus_where(mask: pd.Series) -> frozenset[str]:
+        return frozenset(in_stock.loc[mask, "sku_id"].astype(str))
+
+    plain_milk_mask = (
+        in_stock["name_norm"].str.contains(r"\bmilk\b", regex=True)
+        & ~in_stock["name_norm"].str.contains("chocolate|flavoured|powder", regex=True)
+    )
+    rice_mask = (
+        in_stock["name_norm"].str.contains(r"\brice\b", regex=True)
+        & ~in_stock["name_norm"].str.contains("oil", regex=False)
+    )
+
+    return [
+        GoldenQueryCase("milk", skus_where(plain_milk_mask)),
+        GoldenQueryCase("paalu", skus_where(plain_milk_mask)),
+        GoldenQueryCase("दूध", skus_where(plain_milk_mask)),
+        GoldenQueryCase("cheapest milk", skus_where(plain_milk_mask)),
+        GoldenQueryCase("rice", skus_where(rice_mask)),
+        GoldenQueryCase("cheap rice", skus_where(rice_mask)),
+        GoldenQueryCase("shampoo", skus_where(in_stock["name_norm"].str.contains("shampoo"))),
+        GoldenQueryCase("kandi pappu", skus_where(in_stock["name_norm"].str.contains("toor dal"))),
+        GoldenQueryCase("పెరుగు", skus_where(in_stock["name_norm"].str.contains("curd"))),
+        GoldenQueryCase("panner", skus_where(in_stock["name_norm"].str.contains("paneer"))),
+        GoldenQueryCase("MILK CHOCOLAATE", skus_where(in_stock["name_norm"].str.contains("chocolate milk"))),
+        GoldenQueryCase(
+            "godavari milk",
+            skus_where(plain_milk_mask & (in_stock["brand_norm"] == "godavari")),
+        ),
+        GoldenQueryCase("deccan gold oil", skus_where(in_stock["name_norm"].str.contains(r"\boil\b", regex=True))),
+        GoldenQueryCase(
+            "oil under 200",
+            skus_where(in_stock["name_norm"].str.contains(r"\boil\b", regex=True) & (in_stock["price"] <= 200.0)),
+        ),
+        GoldenQueryCase(
+            "atta 5kg",
+            skus_where(
+                in_stock["name_norm"].str.contains("atta")
+                & (in_stock["size_unit"] == "g")
+                & (in_stock["size_value"] == 5000.0)
+            ),
+        ),
+        GoldenQueryCase("eggplant", skus_where(in_stock["name_norm"].str.contains("brinjal"))),
+        GoldenQueryCase("red lentils", skus_where(in_stock["name_norm"].str.contains("masoor dal"))),
+        GoldenQueryCase("munagakaya", skus_where(in_stock["name_norm"].str.contains("drumstick"))),
+        GoldenQueryCase("ghee under 500", frozenset(), expect_empty=True),
+        GoldenQueryCase("fish", frozenset(), expect_empty=True),
+        GoldenQueryCase("phone recharge", frozenset(), expect_empty=True),
+        GoldenQueryCase("xyz123random", frozenset(), expect_empty=True),
+        GoldenQueryCase("", frozenset(), expect_empty=True),
+    ]
+
+
+class TestSearchEvaluation:
+    """Reproducible IR evaluation comparing lexical, fuzzy, hybrid, and full modes."""
+
+    def test_full_pipeline_outperforms_lexical_baseline(
+        self, shared_engine: SearchEngine, shared_catalog_df: pd.DataFrame
+    ) -> None:
+        cases = _build_rule_defined_golden_cases(shared_catalog_df)
+
+        lexical_report = evaluate_search(shared_engine, cases, mode="lexical")
+        fuzzy_report = evaluate_search(shared_engine, cases, mode="fuzzy")
+        hybrid_report = evaluate_search(shared_engine, cases, mode="hybrid")
+        full_report = evaluate_search(shared_engine, cases, mode="full")
+
+        assert full_report.total_queries == 23
+        assert full_report.search_success_rate == 1.0
+        assert full_report.zero_result_rate == 0.0
+        assert full_report.precision_at_k > lexical_report.precision_at_k
+        assert full_report.ndcg_at_k > lexical_report.ndcg_at_k
+        assert full_report.search_success_rate > lexical_report.search_success_rate
+        assert hybrid_report.search_success_rate >= fuzzy_report.search_success_rate
+
 
 
 
