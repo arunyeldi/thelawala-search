@@ -11,7 +11,12 @@ from thelawala_search.engine import (
     SearchResult,
     evaluate_search,
 )
-from thelawala_search.log_signals import SearchLogSignals, load_search_log_signals
+from thelawala_search.log_signals import (
+    SearchLogSignals,
+    SearchLogSummary,
+    load_search_log_signals,
+    summarize_search_log,
+)
 from thelawala_search.query_parser import ParsedQuery, parse_query
 
 __all__ = [
@@ -22,6 +27,7 @@ __all__ = [
     "RetrievalMode",
     "SearchEngine",
     "SearchLogSignals",
+    "SearchLogSummary",
     "SearchResult",
     "evaluate_search",
     "load_catalog_data",
@@ -30,4 +36,5 @@ __all__ = [
     "parse_query",
     "parse_size",
     "run_batch",
+    "summarize_search_log",
 ]

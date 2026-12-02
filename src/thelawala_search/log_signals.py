@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import math
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import AbstractSet
@@ -150,4 +150,106 @@ def load_search_log_signals(
         global_sku_scores=global_sku_scores,
         valid_records=valid_records,
         malformed_lines=malformed_lines,
+    )
+
+
+@dataclass(frozen=True)
+class SearchLogSummary:
+    """Aggregated statistics from a historical search_log.jsonl file."""
+
+    total_searches: int
+    successful_searches: int
+    zero_result_searches: int
+    blank_queries: int
+    malformed_lines: int
+    total_events: int
+    organic_search_clicks: int
+    organic_search_carts: int
+    browse_events: int
+    sponsored_events: int
+    top_queries: tuple[tuple[str, int], ...]
+
+    @property
+    def search_success_rate(self) -> float:
+        """Return historical non-zero search rate in [0.0, 1.0]."""
+        if self.total_searches <= 0:
+            return 0.0
+        return round(self.successful_searches / self.total_searches, 4)
+
+
+def summarize_search_log(
+    log_path: Path | str = Path("data/search_log.jsonl"),
+    top_n: int = 10,
+) -> SearchLogSummary:
+    """Compute historical search and event attribution summary from search_log.jsonl."""
+    path = Path(log_path)
+    if not path.exists() or not path.is_file():
+        raise FileNotFoundError(f"Search log file not found: {path}")
+
+    total_searches = 0
+    zero_result_searches = 0
+    blank_queries = 0
+    malformed_lines = 0
+    total_events = 0
+    organic_search_clicks = 0
+    organic_search_carts = 0
+    browse_events = 0
+    sponsored_events = 0
+    query_counts: Counter[str] = Counter()
+
+    with path.open("r", encoding="utf-8", errors="replace") as handle:
+        for line in handle:
+            stripped = line.strip()
+            if not stripped:
+                continue
+            try:
+                record = json.loads(stripped)
+            except json.JSONDecodeError:
+                malformed_lines += 1
+                continue
+            if not isinstance(record, dict):
+                malformed_lines += 1
+                continue
+
+            total_searches += 1
+            raw_q = str(record.get("query", "")).strip()
+            if not raw_q:
+                blank_queries += 1
+            else:
+                query_counts[raw_q] += 1
+
+            if record.get("results_count") == 0:
+                zero_result_searches += 1
+
+            events = record.get("events", [])
+            if isinstance(events, list):
+                for ev in events:
+                    if not isinstance(ev, dict):
+                        continue
+                    total_events += 1
+                    if bool(ev.get("sponsored", False)):
+                        sponsored_events += 1
+                        continue
+                    source = str(ev.get("source", "")).strip().lower()
+                    action = str(ev.get("action", "")).strip().lower()
+                    if source == "browse":
+                        browse_events += 1
+                    elif source == "search":
+                        if action == "click":
+                            organic_search_clicks += 1
+                        elif action == "add_to_cart":
+                            organic_search_carts += 1
+
+    return SearchLogSummary(
+        total_searches=total_searches,
+        successful_searches=max(0, total_searches - zero_result_searches),
+        zero_result_searches=zero_result_searches,
+        blank_queries=blank_queries,
+        malformed_lines=malformed_lines,
+        total_events=total_events,
+        organic_search_clicks=organic_search_clicks,
+        organic_search_carts=organic_search_carts,
+        browse_events=browse_events,
+        sponsored_events=sponsored_events,
+        top_queries=tuple(query_counts.most_common(max(1, top_n))),
     )
