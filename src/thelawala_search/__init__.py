@@ -2,15 +2,28 @@
 
 from thelawala_search.batch import run_batch
 from thelawala_search.data_loader import load_catalog_data, normalize_text, parse_size
-from thelawala_search.engine import SearchEngine, SearchResult
+from thelawala_search.engine import (
+    EvaluationReport,
+    GoldenQueryCase,
+    QueryEvaluation,
+    RetrievalMode,
+    SearchEngine,
+    SearchResult,
+    evaluate_search,
+)
 from thelawala_search.log_signals import SearchLogSignals, load_search_log_signals
 from thelawala_search.query_parser import ParsedQuery, parse_query
 
 __all__ = [
+    "EvaluationReport",
+    "GoldenQueryCase",
     "ParsedQuery",
+    "QueryEvaluation",
+    "RetrievalMode",
     "SearchEngine",
     "SearchLogSignals",
     "SearchResult",
+    "evaluate_search",
     "load_catalog_data",
     "load_search_log_signals",
     "normalize_text",

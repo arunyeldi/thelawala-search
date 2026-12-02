@@ -7,13 +7,16 @@ import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal, Sequence
 
 import pandas as pd
 from rapidfuzz import fuzz
 
-from thelawala_search.data_loader import load_catalog_data
+from thelawala_search.data_loader import load_catalog_data, normalize_text
 from thelawala_search.log_signals import SearchLogSignals, load_search_log_signals
 from thelawala_search.query_parser import ParsedQuery, parse_query
+
+RetrievalMode = Literal["full", "hybrid", "fuzzy", "lexical"]
 
 _TOKEN_RE = re.compile(r"[^\s.,!?;:\"'()\[\]{}/\\|<>@#$%^&*~`+=_-]+")
 
@@ -302,26 +305,66 @@ class SearchEngine:
         self,
         query: str | None,
         limit: int = _MAX_RESULTS,
+        mode: RetrievalMode = "full",
     ) -> tuple[ParsedQuery, list[SearchResult]]:
-        """Execute hybrid search and return parsed intent plus ranked SearchResults."""
+        """Execute search in the requested retrieval mode and return ranked results."""
         capped_limit = max(1, min(limit, _MAX_RESULTS))
-        parsed = parse_query(query, self._known_brands)
+        if mode in {"lexical", "fuzzy"}:
+            norm = normalize_text(query)
+            raw_tokens = tuple(tok for tok in _tokenize(norm) if tok)
+            parsed = ParsedQuery(
+                raw_query="" if query is None else str(query),
+                normalized_query=norm,
+                expanded_query=norm,
+                tokens=raw_tokens,
+            )
+        else:
+            parsed = parse_query(query, self._known_brands)
+
         if not parsed.tokens:
             return parsed, []
 
         bm25_scores = self._compute_bm25(parsed)
-        fuzzy_scores = self._compute_fuzzy_scores(parsed, bm25_scores)
+        fuzzy_scores = (
+            {}
+            if mode == "lexical"
+            else self._compute_fuzzy_scores(parsed, bm25_scores)
+        )
 
         candidate_ids = set(bm25_scores.keys()) | set(fuzzy_scores.keys())
         if not candidate_ids:
             return parsed, []
 
-        # Combine base text relevance (BM25 + fuzzy supplement)
-        base_text_scores: dict[int, float] = {}
-        for doc_id in candidate_ids:
-            bm25 = bm25_scores.get(doc_id, 0.0)
-            fz = fuzzy_scores.get(doc_id, 0.0)
-            base_text_scores[doc_id] = bm25 + fz
+        base_text_scores: dict[int, float] = {
+            doc_id: bm25_scores.get(doc_id, 0.0) + fuzzy_scores.get(doc_id, 0.0)
+            for doc_id in candidate_ids
+        }
+
+        if mode != "full":
+            ranked_raw = sorted(
+                (
+                    (doc_id, base_text_scores[doc_id], self._products[doc_id])
+                    for doc_id in candidate_ids
+                ),
+                key=lambda item: (-round(item[1], 6), item[2].price, item[2].sku_id),
+            )
+            results = [
+                SearchResult(
+                    sku_id=prod.sku_id,
+                    name=prod.name,
+                    brand=prod.brand,
+                    category=prod.category,
+                    size=prod.size,
+                    price=prod.price,
+                    supplier=prod.supplier,
+                    stock_status=prod.stock_status,
+                    is_in_stock=prod.is_in_stock,
+                    restock_eta=prod.restock_eta,
+                    score=round(score, 4),
+                )
+                for _, score, prod in ranked_raw[:capped_limit]
+            ]
+            return parsed, results
 
         # B3: Hard budget filtering
         filtered_ids: list[int] = []
@@ -392,7 +435,137 @@ class SearchEngine:
         ]
         return parsed, results
 
-    def search(self, query: str | None, limit: int = _MAX_RESULTS) -> list[str]:
+    def search(
+        self,
+        query: str | None,
+        limit: int = _MAX_RESULTS,
+        mode: RetrievalMode = "full",
+    ) -> list[str]:
         """Return at most 10 ranked catalog SKU IDs for the given query."""
-        _, results = self.search_detailed(query, limit=limit)
+        _, results = self.search_detailed(query, limit=limit, mode=mode)
         return [item.sku_id for item in results]
+
+
+@dataclass(frozen=True)
+class GoldenQueryCase:
+    """Single golden evaluation query with rule-defined relevant SKU IDs."""
+
+    query: str
+    relevant_skus: frozenset[str]
+    graded_relevance: dict[str, float] | None = None
+    expect_empty: bool = False
+
+
+@dataclass(frozen=True)
+class QueryEvaluation:
+    """Per-query IR evaluation metrics."""
+
+    query: str
+    returned_skus: tuple[str, ...]
+    precision_at_k: float
+    recall_at_k: float
+    ndcg_at_k: float
+    reciprocal_rank: float
+    succeeded: bool
+
+
+@dataclass(frozen=True)
+class EvaluationReport:
+    """Aggregated retrieval evaluation metrics across a golden query set."""
+
+    mode: RetrievalMode
+    k: int
+    total_queries: int
+    precision_at_k: float
+    recall_at_k: float
+    ndcg_at_k: float
+    mrr: float
+    zero_result_rate: float
+    search_success_rate: float
+    per_query: tuple[QueryEvaluation, ...]
+
+
+def evaluate_search(
+    engine: SearchEngine,
+    cases: Sequence[GoldenQueryCase],
+    mode: RetrievalMode = "full",
+    k: int = _MAX_RESULTS,
+) -> EvaluationReport:
+    """Evaluate SearchEngine retrieval quality on a golden query suite."""
+    if not cases:
+        raise ValueError("Golden query cases must not be empty.")
+
+    per_query: list[QueryEvaluation] = []
+    non_empty_expected = 0
+    non_empty_zero_results = 0
+
+    for case in cases:
+        returned = tuple(engine.search(case.query, limit=k, mode=mode))
+        if case.expect_empty:
+            is_empty = len(returned) == 0
+            score = 1.0 if is_empty else 0.0
+            per_query.append(
+                QueryEvaluation(
+                    query=case.query,
+                    returned_skus=returned,
+                    precision_at_k=score,
+                    recall_at_k=score,
+                    ndcg_at_k=score,
+                    reciprocal_rank=score,
+                    succeeded=is_empty,
+                )
+            )
+            continue
+
+        non_empty_expected += 1
+        if not returned:
+            non_empty_zero_results += 1
+
+        rel_set = case.relevant_skus
+        hits = [1 if sku in rel_set else 0 for sku in returned]
+        precision = (sum(hits) / len(returned)) if returned else 0.0
+        recall = (sum(hits) / len(rel_set)) if rel_set else 0.0
+
+        rr = 0.0
+        for idx, hit in enumerate(hits):
+            if hit:
+                rr = 1.0 / (idx + 1)
+                break
+
+        gains_map = case.graded_relevance or {sku: 1.0 for sku in rel_set}
+        dcg = sum(
+            gains_map.get(sku, 0.0) / math.log2(idx + 2)
+            for idx, sku in enumerate(returned)
+        )
+        ideal_gains = sorted(gains_map.values(), reverse=True)[:k]
+        idcg = sum(g / math.log2(idx + 2) for idx, g in enumerate(ideal_gains))
+        ndcg = (dcg / idcg) if idcg > 0.0 else 0.0
+
+        per_query.append(
+            QueryEvaluation(
+                query=case.query,
+                returned_skus=returned,
+                precision_at_k=round(precision, 4),
+                recall_at_k=round(recall, 4),
+                ndcg_at_k=round(ndcg, 4),
+                reciprocal_rank=round(rr, 4),
+                succeeded=any(hits),
+            )
+        )
+
+    n = len(per_query)
+    return EvaluationReport(
+        mode=mode,
+        k=k,
+        total_queries=n,
+        precision_at_k=round(sum(q.precision_at_k for q in per_query) / n, 4),
+        recall_at_k=round(sum(q.recall_at_k for q in per_query) / n, 4),
+        ndcg_at_k=round(sum(q.ndcg_at_k for q in per_query) / n, 4),
+        mrr=round(sum(q.reciprocal_rank for q in per_query) / n, 4),
+        zero_result_rate=round(
+            (non_empty_zero_results / non_empty_expected) if non_empty_expected else 0.0,
+            4,
+        ),
+        search_success_rate=round(sum(1 for q in per_query if q.succeeded) / n, 4),
+        per_query=tuple(per_query),
+    )
