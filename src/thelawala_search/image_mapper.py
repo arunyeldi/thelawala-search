@@ -162,7 +162,24 @@ class ImageMapper:
                         data_uri=uri,
                     )
 
-        # Fallback path: category SVG -> default SVG
+        # Product-specific fallback SVG when recorded in manifest (e.g. bespoke product SVG)
+        if record is not None and record.image_status in {"fallback", "needs_review"} and record.image_path:
+            safe_fb = _is_safe_asset_path(self._base_dir, record.image_path)
+            if safe_fb is not None:
+                uri = self._to_data_uri(safe_fb)
+                if uri is not None:
+                    return ResolvedProductImage(
+                        sku_id=clean_sku,
+                        image_path=safe_fb,
+                        relative_path=record.image_path,
+                        image_status=record.image_status,
+                        image_source=record.image_source,
+                        verified=False,
+                        is_fallback=True,
+                        data_uri=uri,
+                    )
+
+        # Category fallback path: category SVG -> default SVG
         fb_rel = fallback_relative_path(category)
         fb_path = _is_safe_asset_path(self._base_dir, fb_rel)
         if fb_path is None:

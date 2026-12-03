@@ -70,48 +70,102 @@ _SORT_OPTIONS: tuple[str, ...] = (
 
 _DESIGN_SYSTEM_CSS = """
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
 :root {
     --tw-brand: #0f766e;
     --tw-brand-hover: #0d9488;
-    --tw-brand-soft: rgba(15, 118, 110, 0.12);
+    --tw-brand-bright: #14b8a6;
+    --tw-brand-soft: rgba(15, 118, 110, 0.13);
     --tw-accent: #d97706;
-    --tw-surface-glass: rgba(128, 128, 128, 0.07);
-    --tw-surface-card: rgba(128, 128, 128, 0.03);
-    --tw-border: rgba(128, 128, 128, 0.22);
-    --tw-border-strong: rgba(15, 118, 110, 0.35);
-    --tw-success-bg: rgba(22, 163, 74, 0.13);
+    --tw-accent-soft: rgba(217, 119, 6, 0.12);
+    --tw-surface-glass: rgba(255, 255, 255, 0.42);
+    --tw-surface-card: rgba(255, 255, 255, 0.36);
+    --tw-surface-thumb: rgba(255, 255, 255, 0.58);
+    --tw-border: rgba(15, 118, 110, 0.18);
+    --tw-border-strong: rgba(13, 148, 136, 0.42);
+    --tw-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.48);
+    --tw-success-bg: rgba(22, 163, 74, 0.14);
     --tw-success-fg: #15803d;
     --tw-warn-bg: rgba(217, 119, 6, 0.14);
     --tw-warn-fg: #b45309;
     --tw-muted-bg: rgba(100, 116, 139, 0.15);
-    --tw-radius-md: 12px;
-    --tw-radius-lg: 16px;
+    --tw-radius-md: 14px;
+    --tw-radius-lg: 18px;
     --tw-radius-pill: 999px;
-    --tw-shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.05);
-    --tw-shadow-hover: 0 8px 22px rgba(15, 118, 110, 0.11);
+    --tw-shadow-sm: 0 6px 24px rgba(15, 118, 110, 0.08);
+    --tw-shadow-hover: 0 14px 32px rgba(13, 148, 136, 0.16);
+    --tw-font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --tw-font-display: 'Fraunces', Georgia, serif;
+    --tw-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --tw-surface-glass: rgba(15, 23, 42, 0.46);
+        --tw-surface-card: rgba(15, 23, 42, 0.38);
+        --tw-surface-thumb: rgba(30, 41, 59, 0.55);
+        --tw-border: rgba(45, 212, 191, 0.20);
+        --tw-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    }
+}
+
+[data-testid="stAppViewContainer"] {
+    background-color: #f0fdf9 !important;
+    background-image:
+        radial-gradient(circle at 12% 14%, rgba(20, 184, 166, 0.28) 0%, transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(245, 158, 11, 0.22) 0%, transparent 40%),
+        radial-gradient(circle at 78% 82%, rgba(13, 148, 136, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 18% 84%, rgba(16, 185, 129, 0.16) 0%, transparent 42%) !important;
+    background-attachment: fixed !important;
+    font-family: var(--tw-font-sans);
+}
+
+@media (prefers-color-scheme: dark) {
+    [data-testid="stAppViewContainer"] {
+        background-color: #071314 !important;
+    }
+}
+
+html, body, [class*="css"] {
+    font-family: var(--tw-font-sans);
 }
 
 .block-container {
-    padding-top: 1.5rem !important;
+    padding-top: 3rem !important;
     padding-bottom: 2.5rem !important;
     max-width: 1120px !important;
 }
 
 .tw-hero {
-    padding: 1.15rem 1.4rem;
+    position: relative;
+    overflow: hidden;
+    padding: 1.25rem 1.5rem;
     border-radius: var(--tw-radius-lg);
-    background: linear-gradient(135deg, var(--tw-brand-soft), var(--tw-surface-glass));
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--tw-border);
-    box-shadow: var(--tw-shadow-sm);
-    margin-bottom: 0.9rem;
+    background: linear-gradient(135deg, var(--tw-brand-soft), var(--tw-accent-soft) 75%, var(--tw-surface-glass));
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    border: 1px solid var(--tw-border-strong);
+    box-shadow: var(--tw-glass-highlight), var(--tw-shadow-sm);
+    margin-bottom: 0.95rem;
+}
+
+.tw-hero::after {
+    content: "";
+    position: absolute;
+    right: -28px;
+    top: -32px;
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(20, 184, 166, 0.22) 0%, transparent 70%);
+    pointer-events: none;
 }
 
 .tw-brand-row {
     display: flex;
     align-items: center;
-    gap: 0.7rem;
+    gap: 0.75rem;
     margin-bottom: 0.35rem;
 }
 
@@ -119,28 +173,134 @@ _DESIGN_SYSTEM_CSS = """
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.2rem;
-    height: 2.2rem;
-    border-radius: 10px;
-    background: var(--tw-brand);
+    width: 2.35rem;
+    height: 2.35rem;
+    border-radius: 11px;
+    background: linear-gradient(135deg, var(--tw-brand), var(--tw-brand-hover));
     color: #ffffff;
+    font-family: var(--tw-font-display);
     font-weight: 700;
-    font-size: 1rem;
-    letter-spacing: 0.03em;
-    box-shadow: 0 2px 8px rgba(15, 118, 110, 0.28);
+    font-size: 1.05rem;
+    letter-spacing: 0.02em;
+    box-shadow: 0 4px 12px rgba(15, 118, 110, 0.32);
 }
 
 .tw-hero-title {
     margin: 0;
-    font-size: 1.55rem;
+    font-family: var(--tw-font-display);
+    font-size: 1.72rem;
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.18;
+    background: linear-gradient(120deg, #0f766e 0%, #0d9488 58%, #d97706 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
 }
 
 .tw-hero-subtitle {
     margin: 0;
-    font-size: 0.94rem;
+    font-size: 0.95rem;
+    opacity: 0.88;
+    line-height: 1.5;
+}
+
+.tw-landing-banner {
+    position: relative;
+    overflow: hidden;
+    padding: 1.5rem 1.65rem;
+    border-radius: var(--tw-radius-lg);
+    background: linear-gradient(135deg, rgba(15, 118, 110, 0.14), rgba(217, 119, 6, 0.10), var(--tw-surface-glass));
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    border: 1px solid var(--tw-border-strong);
+    box-shadow: var(--tw-glass-highlight), var(--tw-shadow-sm);
+    margin: 0.75rem 0 1rem 0;
+}
+
+.tw-landing-banner::after {
+    content: "";
+    position: absolute;
+    right: 18px;
+    bottom: -24px;
+    width: 180px;
+    height: 180px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='44' fill='none' stroke='%230d9488' stroke-opacity='0.22' stroke-width='2'/%3E%3Ccircle cx='60' cy='60' r='28' fill='none' stroke='%23d97706' stroke-opacity='0.22' stroke-width='2' stroke-dasharray='6 4'/%3E%3C/svg%3E");
+    background-size: contain;
+    background-repeat: no-repeat;
+    pointer-events: none;
+}
+
+.tw-landing-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.22rem 0.65rem;
+    border-radius: var(--tw-radius-pill);
+    background: var(--tw-accent-soft);
+    color: var(--tw-accent);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 0.55rem;
+}
+
+.tw-landing-title {
+    margin: 0 0 0.45rem 0;
+    font-family: var(--tw-font-display);
+    font-size: 1.55rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.tw-landing-copy {
+    margin: 0 0 0.9rem 0;
+    font-size: 0.95rem;
     opacity: 0.86;
+    line-height: 1.55;
+    max-width: 66ch;
+}
+
+.tw-stat-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+}
+
+.tw-stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: var(--tw-radius-pill);
+    background: var(--tw-surface-glass);
+    border: 1px solid var(--tw-border);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.tw-feature-card {
+    padding: 1rem 1.1rem;
+    border-radius: var(--tw-radius-md);
+    background: var(--tw-surface-card);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid var(--tw-border);
+    box-shadow: var(--tw-glass-highlight), var(--tw-shadow-sm);
+    height: 100%;
+    margin-bottom: 0.75rem;
+}
+
+.tw-feature-title {
+    margin: 0 0 0.3rem 0;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--tw-brand-hover);
+}
+
+.tw-feature-desc {
+    margin: 0;
+    font-size: 0.86rem;
+    opacity: 0.84;
     line-height: 1.45;
 }
 
@@ -201,15 +361,17 @@ _DESIGN_SYSTEM_CSS = """
     padding: 0.9rem 1rem;
     border-radius: var(--tw-radius-md);
     background: var(--tw-surface-card);
+    backdrop-filter: blur(16px) saturate(145%);
+    -webkit-backdrop-filter: blur(16px) saturate(145%);
     border: 1px solid var(--tw-border);
-    box-shadow: var(--tw-shadow-sm);
+    box-shadow: var(--tw-glass-highlight), var(--tw-shadow-sm);
     transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
     margin-bottom: 0.75rem;
 }
 
 .tw-card:hover {
     transform: translateY(-2px);
-    box-shadow: var(--tw-shadow-hover);
+    box-shadow: var(--tw-glass-highlight), var(--tw-shadow-hover);
     border-color: var(--tw-border-strong);
 }
 
@@ -218,10 +380,13 @@ _DESIGN_SYSTEM_CSS = """
     height: 84px;
     aspect-ratio: 1 / 1;
     flex-shrink: 0;
-    border-radius: 10px;
+    border-radius: 12px;
     overflow: hidden;
-    background: linear-gradient(135deg, rgba(15, 118, 110, 0.08), rgba(255, 255, 255, 0.65));
+    background: var(--tw-surface-thumb);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     border: 1px solid var(--tw-border);
+    box-shadow: var(--tw-glass-highlight);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -231,9 +396,8 @@ _DESIGN_SYSTEM_CSS = """
 .tw-card-thumb img {
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
     display: block;
-    padding: 3px;
 }
 
 .tw-card-thumb-emoji {
@@ -834,6 +998,72 @@ def _render_product_card(
     )
 
 
+def _launch_landing_query(preset: str) -> None:
+    """Populate search_query from a landing CTA button."""
+    st.session_state.search_query = preset
+
+
+def _render_landing_showcase(engine: SearchEngine) -> None:
+    """Render concise feature highlights and quick-jump CTAs when no query is active."""
+    st.markdown(
+        f"""
+        <div class="tw-landing-banner">
+            <div class="tw-stat-strip">
+                <span class="tw-stat-pill">🛒 {engine.product_count:,} Active SKUs</span>
+                <span class="tw-stat-pill">🏷️ {len(engine.categories)} Categories</span>
+                <span class="tw-stat-pill">⚡ ~1 ms Hybrid Search</span>
+                <span class="tw-stat-pill">🖼️ 100% Visual Coverage</span>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    f_cols = st.columns(3)
+    features = [
+        (
+            "🌐 Multilingual & Typo-Smart",
+            "Search naturally in English, Telugu (paalu, కందిపప్పు), or Hindi (दूध, चावल) with automatic typo recovery.",
+        ),
+        (
+            "🎯 Budget & Pack-Size Aware",
+            "Constraints like 'oil under 200', 'atta 5kg', or 'cheap rice' filter and rank accurately.",
+        ),
+        (
+            "🖼️ Rich Visual Product Cards",
+            "Every SKU renders either a verified product photograph or a bespoke product illustration.",
+        ),
+    ]
+    for col, (title, desc) in zip(f_cols, features):
+        with col:
+            st.markdown(
+                f"""
+                <div class="tw-feature-card">
+                    <p class="tw-feature-title">{title}</p>
+                    <p class="tw-feature-desc">{desc}</p>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+    st.markdown('<div class="tw-section-label">Quick Jump to Search</div>', unsafe_allow_html=True)
+    cta_cols = st.columns(4)
+    ctas = [
+        ("🥛 Explore Dairy", "milk"),
+        ("🫒 Oils Under ₹200", "oil under 200"),
+        ("🌾 Staples & Atta 5kg", "atta 5kg"),
+        ("🫘 Pulses & Toor Dal", "toor dal"),
+    ]
+    for col, (label, preset) in zip(cta_cols, ctas):
+        col.button(
+            label,
+            key=f"landing_cta_{preset}",
+            use_container_width=True,
+            on_click=_launch_landing_query,
+            args=(preset,),
+        )
+
+
 def _render_empty_state(
     engine: SearchEngine,
     parsed: ParsedQuery,
@@ -924,6 +1154,7 @@ def main() -> None:
 
         query = st.session_state.search_query
         if not query.strip():
+            _render_landing_showcase(engine)
             st.info(
                 "Enter a product name, local-language term, brand, budget, or pack size above, "
                 "or select one of the verified example pills."

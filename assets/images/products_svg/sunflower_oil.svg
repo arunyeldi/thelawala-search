@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Sunflower Oil">
+  <defs>
+    <linearGradient id="pbg-sunflower_oil" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef9c3"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="16" fill="url(#pbg-sunflower_oil)"/>
+  <path d="M53 20 H67 V28 L76 40 V80 A5 5 0 0 1 71 85 H49 A5 5 0 0 1 44 80 V40 L53 28 Z" fill="#fef08a" stroke="#a16207" stroke-width="2.2"/><circle cx="60" cy="60" r="9" fill="#facc15" stroke="#a16207" stroke-width="1.8"/><circle cx="60" cy="60" r="4" fill="#854d0e"/>
+  <text x="60" y="106" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="700" fill="#ca8a04">Sunflower Oil</text>
+</svg>

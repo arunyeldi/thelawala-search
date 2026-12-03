@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import io
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pandas as pd
 import pytest
+from PIL import Image
 from streamlit.testing.v1 import AppTest
 
 _SRC_DIR = Path(__file__).resolve().parents[1] / "src"
@@ -17,6 +19,7 @@ if str(_SRC_DIR) not in sys.path:
 from thelawala_search.image_enrichment import (
     ensure_fallback_svgs,
     fallback_relative_path,
+    normalize_to_studio_webp,
     score_product_match,
 )
 from thelawala_search.image_mapper import (
@@ -24,6 +27,7 @@ from thelawala_search.image_mapper import (
     ProductImageRecord,
     load_image_mapper,
 )
+from thelawala_search.product_svgs import ensure_product_svgs
 
 
 def _write_dummy_webp(path: Path) -> None:
@@ -72,6 +76,70 @@ class TestProductIdentityMatching:
         )
         assert status == "fallback"
         assert conf < 0.6
+
+    def test_premium_vs_regular_variant_isolation(self) -> None:
+        conf, status = score_product_match(
+            catalog_name="Wheat Atta Premium",
+            catalog_brand="Aashirvaad",
+            catalog_size="5 kg",
+            catalog_category="Staples",
+            candidate_name="Aashirvaad Wheat Atta",
+            candidate_brand="Aashirvaad",
+            candidate_size="5 kg",
+            candidate_categories="Staples, Flour",
+        )
+        assert status == "needs_review"
+        assert conf >= 0.6
+
+    def test_pack_size_mismatch_cannot_auto_verify(self) -> None:
+        _, status_diff_size = score_product_match(
+            catalog_name="Toned Milk",
+            catalog_brand="Heritage",
+            catalog_size="1 L",
+            catalog_category="Dairy",
+            candidate_name="Heritage Toned Milk",
+            candidate_brand="Heritage",
+            candidate_size="500 ml",
+            candidate_categories="Dairy, Milks",
+        )
+        assert status_diff_size == "needs_review"
+
+        _, status_missing_size = score_product_match(
+            catalog_name="Toned Milk",
+            catalog_brand="Heritage",
+            catalog_size="1 L",
+            catalog_category="Dairy",
+            candidate_name="Heritage Toned Milk",
+            candidate_brand="Heritage",
+            candidate_size="",
+            candidate_categories="Dairy, Milks",
+        )
+        assert status_missing_size == "needs_review"
+
+    def test_normalize_to_studio_webp_produces_1000x1000_and_rejects_low_res(
+        self, tmp_path: Path
+    ) -> None:
+        def _png_bytes(w: int, h: int) -> bytes:
+            buf = io.BytesIO()
+            Image.new("RGB", (w, h), (180, 60, 40)).save(buf, format="PNG")
+            return buf.getvalue()
+
+        low_dest = tmp_path / "low.webp"
+        assert normalize_to_studio_webp(_png_bytes(150, 200), low_dest) is False
+        assert not low_dest.exists()
+
+        med_dest = tmp_path / "med.webp"
+        assert normalize_to_studio_webp(_png_bytes(600, 800), med_dest) is True
+        with Image.open(med_dest) as im:
+            assert im.format == "WEBP"
+            assert im.size == (1000, 1000)
+            assert all(ch >= 245 for ch in im.getpixel((5, 5)))
+
+        hi_dest = tmp_path / "hi.webp"
+        assert normalize_to_studio_webp(_png_bytes(1600, 1200), hi_dest) is True
+        with Image.open(hi_dest) as im:
+            assert im.format == "WEBP"
+            assert im.size == (1000, 1000)
 
 
 class TestImageMapper:
@@ -226,6 +294,12 @@ class TestCatalogImageManifestAndUI:
         for svg_path in files.values():
             ET.fromstring(svg_path.read_text(encoding="utf-8"))
 
+    def test_all_50_product_svgs_are_valid_xml(self, tmp_path: Path) -> None:
+        files = ensure_product_svgs(tmp_path)
+        assert len(files) == 50
+        for svg_path in files.values():
+            ET.fromstring(svg_path.read_text(encoding="utf-8"))
+
     def test_supplied_catalog_skus_all_resolve_to_valid_images(self) -> None:
         root = Path(__file__).resolve().parents[1]
         manifest = root / "data" / "product_images.csv"
@@ -245,6 +319,9 @@ class TestCatalogImageManifestAndUI:
         app_path = Path(__file__).resolve().parents[1] / "app.py"
         at = AppTest.from_file(app_path, default_timeout=20)
         at.run()
+        landing_html = "\n".join(md.value for md in at.markdown)
+        assert "tw-landing-banner" in landing_html
+
         at.text_input[0].set_value("milk")
         at.button[0].click()
         at.run()

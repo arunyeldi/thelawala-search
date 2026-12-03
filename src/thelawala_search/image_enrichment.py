@@ -35,6 +35,7 @@ from PIL import Image
 from rapidfuzz import fuzz
 
 from thelawala_search.data_loader import PRIVATE_LABEL_BRANDS, normalize_text, parse_size
+from thelawala_search.product_svgs import product_svg_relative_path
 
 GENERIC_OR_FICTIONAL_BRANDS: frozenset[str] = PRIVATE_LABEL_BRANDS | frozenset(
     {"farm fresh", "local harvest"}
@@ -222,6 +223,8 @@ def score_product_match(
     brand_score = 1.0 if brand_exact else brand_ratio
 
     # Product name similarity + key variant token check
+    c_is_premium = "premium" in c_name.split()
+    cand_is_premium = "premium" in cand_name.split()
     c_name_clean = re.sub(r"\bpremium\b", "", c_name).strip()
     name_tokens = set(_TOKEN_RE.findall(c_name_clean))
     cand_name_tokens = set(_TOKEN_RE.findall(cand_name))
@@ -236,25 +239,28 @@ def score_product_match(
     if overlap < 0.5:
         return round(0.4 * name_score, 3), "fallback"
 
-    # Pack size compatibility
+    # Pack size compatibility (strict for verified status)
     c_val, c_unit = parse_size(catalog_size)
     cand_val, cand_unit = parse_size(candidate_size)
+    size_exact = False
     if c_val and c_unit and cand_val and cand_unit:
         if c_unit != cand_unit:
             size_score = 0.2
         else:
             rel_diff = abs(c_val - cand_val) / max(c_val, cand_val)
-            if rel_diff <= 0.05:
+            if rel_diff <= 0.10:
                 size_score = 1.0
+                size_exact = True
             elif rel_diff <= 0.30:
-                size_score = 0.75
+                size_score = 0.70
             else:
-                size_score = 0.45
+                size_score = 0.40
     elif c_val and c_unit:
-        # Candidate lacks structured size
-        size_score = 0.65
+        # Candidate lacks structured size -> cannot auto-verify pack size
+        size_score = 0.60
     else:
-        size_score = 0.8
+        size_score = 0.80
+        size_exact = True
 
     # Category hint check
     cat_score = 0.8
@@ -269,7 +275,8 @@ def score_product_match(
         3,
     )
 
-    if confidence >= 0.85 and brand_score >= 0.88 and overlap >= 0.75:
+    variant_matches = c_is_premium == cand_is_premium
+    if confidence >= 0.85 and brand_score >= 0.88 and overlap >= 0.75 and size_exact and variant_matches:
         return confidence, "verified"
     if confidence >= 0.60 and brand_score >= 0.88 and overlap >= 0.5:
         return confidence, "needs_review"
@@ -314,24 +321,54 @@ def _search_open_food_facts(brand: str, name: str, timeout: float = 20.0) -> lis
     return normalized
 
 
+_STUDIO_CANVAS_SIZE = 1000
+_STUDIO_MAX_INNER = 900
+_MIN_SOURCE_DIM = 400
+_STUDIO_BG_RGB: tuple[int, int, int] = (248, 250, 252)  # #F8FAFC
+
+
+def normalize_to_studio_webp(
+    image_bytes: bytes,
+    dest_path: Path,
+    canvas_size: int = _STUDIO_CANVAS_SIZE,
+    max_inner: int = _STUDIO_MAX_INNER,
+    min_source_dim: int = _MIN_SOURCE_DIM,
+    quality: int = 88,
+) -> bool:
+    """Normalize a product photo onto a 1000x1000 1:1 light studio WebP canvas.
+
+    Rejects low-resolution sources (< ``min_source_dim`` on longest edge) rather
+    than artificially upscaling them. Larger images are scaled down cleanly to fit
+    within ``max_inner`` and centered on a ``#F8FAFC`` background.
+    """
+    if not image_bytes or len(image_bytes) > 15 * 1024 * 1024:
+        return False
+    with Image.open(io.BytesIO(image_bytes)) as src:
+        w, h = src.size
+        if max(w, h) < min_source_dim:
+            return False
+        rgba = src.convert("RGBA")
+        if max(w, h) > max_inner:
+            rgba.thumbnail((max_inner, max_inner), Image.Resampling.LANCZOS)
+        canvas = Image.new("RGB", (canvas_size, canvas_size), _STUDIO_BG_RGB)
+        offset_x = (canvas_size - rgba.width) // 2
+        offset_y = (canvas_size - rgba.height) // 2
+        canvas.paste(rgba, (offset_x, offset_y), mask=rgba.split()[3])
+        dest_path.parent.mkdir(parents=True, exist_ok=True)
+        canvas.save(dest_path, format="WEBP", quality=quality, method=4)
+    return dest_path.exists() and dest_path.stat().st_size > 0
+
+
 def _download_and_compress_thumbnail(
     image_url: str,
     dest_path: Path,
-    max_size: tuple[int, int] = (320, 320),
-    timeout: float = 10.0,
+    timeout: float = 15.0,
 ) -> bool:
-    """Download an image URL and save a compressed WebP thumbnail."""
+    """Download a product image URL and normalize it to a 1000x1000 studio WebP."""
     req = urllib.request.Request(image_url, headers={"User-Agent": _USER_AGENT})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         data = resp.read()
-    if not data or len(data) > 10 * 1024 * 1024:
-        return False
-    with Image.open(io.BytesIO(data)) as img:
-        img = img.convert("RGBA" if "A" in img.getbands() else "RGB")
-        img.thumbnail(max_size, Image.Resampling.LANCZOS)
-        dest_path.parent.mkdir(parents=True, exist_ok=True)
-        img.save(dest_path, format="WEBP", quality=82, method=4)
-    return dest_path.exists() and dest_path.stat().st_size > 0
+    return normalize_to_studio_webp(data, dest_path)
 
 
 def enrich_catalog_images(
@@ -394,7 +431,7 @@ def enrich_catalog_images(
         category = row["category"].strip()
         size = row["size"].strip()
 
-        fb_path = fallback_relative_path(category)
+        fb_path = product_svg_relative_path(name) or fallback_relative_path(category)
         brand_norm = normalize_text(brand)
 
         if brand_norm in GENERIC_OR_FICTIONAL_BRANDS or not fetch_remote:
@@ -439,14 +476,23 @@ def enrich_catalog_images(
                 best_cand = cand
 
         if best_cand is not None and best_status == "verified":
-            img_url = (best_cand.get("image_front_url") or best_cand.get("image_front_small_url") or "").strip()
+            img_url = (best_cand.get("image_front_url") or best_cand.get("image_url") or "").strip()
+            if not img_url:
+                img_url = (best_cand.get("image_front_small_url") or "").strip()
             asset_key = hashlib.sha1(img_url.encode("utf-8")).hexdigest()[:12]
             rel_path = f"assets/images/products/{asset_key}.webp"
             abs_path = base_dir / rel_path
 
             if asset_key not in asset_cache:
+                already_studio = False
+                if abs_path.exists():
+                    try:
+                        with Image.open(abs_path) as existing_im:
+                            already_studio = existing_im.size == (_STUDIO_CANVAS_SIZE, _STUDIO_CANVAS_SIZE)
+                    except OSError:
+                        already_studio = False
                 try:
-                    ok = abs_path.exists() or _download_and_compress_thumbnail(img_url, abs_path)
+                    ok = already_studio or _download_and_compress_thumbnail(img_url, abs_path)
                 except (urllib.error.URLError, TimeoutError, OSError, ValueError):
                     ok = False
                 asset_cache[asset_key] = rel_path if ok else ""

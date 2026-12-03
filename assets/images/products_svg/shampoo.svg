@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Shampoo">
+  <defs>
+    <linearGradient id="pbg-shampoo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ccfbf1"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="16" fill="url(#pbg-shampoo)"/>
+  <rect x="44" y="38" width="32" height="46" rx="7" fill="#99f6e4" stroke="#0f766e" stroke-width="2.2"/><path d="M56 38 V26 H64 V38 M48 24 H68" fill="none" stroke="#0f766e" stroke-width="2.4" stroke-linecap="round"/>
+  <text x="60" y="106" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="700" fill="#0f766e">Shampoo</text>
+</svg>
