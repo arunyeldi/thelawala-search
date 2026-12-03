@@ -25,7 +25,9 @@ thelawala-search/
 ├── assets/
 │   └── images/
 │       ├── fallbacks/        # 10 teal-aligned category SVG fallbacks (+ default.svg)
-│       └── products/         # Compressed, verified WebP product thumbnails
+│       ├── products/         # Verified Open Food Facts 1000x1000 WebP product photos
+│       ├── products_svg/     # Fallback SVG illustrations for remaining ungenerated SKUs
+│       └── studio/           # 1000x1000 WebP studio & Wikimedia Commons product photos
 │
 ├── data/
 │   ├── catalog.csv           # 1,100 products (SKU0001–SKU1100)
@@ -215,5 +217,7 @@ python -m thelawala_search.image_enrichment --no-remote
 - If a manifest file is absent or a verified image file is missing on disk, `ImageMapper.resolve()` falls back to the category SVG (or category emoji if SVGs are absent).
 
 ### Image Attribution & Licensing Approach
-- **Open Food Facts product photos:** Attributed in `data/product_images.csv` (`license` column) under **CC BY-SA 3.0 / ODbL**.
+- **Open Food Facts product photos (`verified`):** Attributed in `data/product_images.csv` (`license` column) under **CC BY-SA 3.0 / ODbL**.
+- **Wikimedia Commons photography (`wikimedia_commons`):** Real high-resolution (`>= 615 px`) produce, pulse, spice, and grain photos normalized onto `1000×1000` light studio WebPs, attributed per file in `data/product_images.csv` (`CC0` / `Public domain` / `CC BY` / `CC BY-SA`).
+- **AI Studio Product Photography (`ai_studio_photo`):** Generic, unbranded or minimally labeled (`FRESH MILK`, `BASMATI RICE`, `SUNFLOWER OIL`, `DETERGENT POWDER`) `1000×1000` studio WebPs with zero third-party brand trademarks, clearly marked `verified=False`.
 - **Category fallback SVGs:** Authored in-house for Thelawala Grocery Search (`internal-svg`).
