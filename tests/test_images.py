@@ -332,3 +332,48 @@ class TestCatalogImageManifestAndUI:
         assert "<img src=\"data:image/" in rendered_html
         assert 'loading="lazy"' in rendered_html
         assert "SKU:" in rendered_html
+
+    def test_streamlit_studio_webp_cards_use_photo_frame_and_alt_text(self) -> None:
+        app_path = Path(__file__).resolve().parents[1] / "app.py"
+        at = AppTest.from_file(app_path, default_timeout=20)
+        at.run()
+        at.text_input[0].set_value("brinjal")
+        at.button[0].click()
+        at.run()
+
+        assert not at.exception
+        rendered_html = "\n".join(md.value for md in at.markdown)
+        assert "tw-card-thumb-photo" in rendered_html
+        assert "<img src=\"data:image/webp;base64," in rendered_html
+        assert "product photo" in rendered_html
+
+    def test_all_50_studio_webps_and_full_manifest_coverage(self) -> None:
+        from PIL import Image
+        import re
+
+        root = Path(__file__).resolve().parents[1]
+        studio_dir = root / "assets" / "images" / "studio"
+        catalog = pd.read_csv(root / "data" / "catalog.csv", dtype=str)
+        expected_slugs = {
+            re.sub(
+                r"[^a-z0-9]+",
+                "_",
+                re.sub(r"\s+premium$", "", name.strip().lower()).strip(),
+            ).strip("_")
+            for name in catalog["name"].dropna()
+        }
+        assert len(expected_slugs) == 50
+
+        for slug in expected_slugs:
+            webp_path = studio_dir / f"{slug}.webp"
+            assert webp_path.exists(), f"Missing studio WebP: {webp_path}"
+            with Image.open(webp_path) as im:
+                assert im.format == "WEBP"
+                assert im.size == (1000, 1000)
+
+        mapper = load_image_mapper(root / "data" / "product_images.csv", base_dir=root)
+        assert mapper.total_records == len(catalog)
+        for _, row in catalog.iterrows():
+            resolved = mapper.resolve(row["sku_id"], row["category"])
+            assert resolved.relative_path.endswith(".webp"), row["sku_id"]
+
