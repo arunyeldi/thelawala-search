@@ -213,11 +213,12 @@ python -m thelawala_search.image_enrichment --no-remote
 - `_is_safe_asset_path()` blocks path traversal (`..`), absolute paths, unsupported extensions, and empty/missing files.
 
 ### Fallback Behavior
-- 10 teal-aligned category SVG illustrations (`assets/images/fallbacks/<category>.svg`) plus `default.svg` guarantee every card renders a crisp `1:1` (`84x84 px`) visual with `loading="lazy"` and accessible `alt` text.
+- 10 teal-aligned category SVG illustrations (`assets/images/fallbacks/<category>.svg`) plus `default.svg` guarantee every card renders a crisp `1:1` (`96x96 px`, `76x76 px` on mobile) visual with `loading="lazy"` and accessible `alt` text (`✓ Verified` badge only for `verified=True` exact manufacturer/Open Food Facts matches).
 - If a manifest file is absent or a verified image file is missing on disk, `ImageMapper.resolve()` falls back to the category SVG (or category emoji if SVGs are absent).
 
 ### Image Attribution & Licensing Approach
-- **Open Food Facts product photos (`verified`):** Attributed in `data/product_images.csv` (`license` column) under **CC BY-SA 3.0 / ODbL**.
-- **Wikimedia Commons photography (`wikimedia_commons`):** Real high-resolution (`>= 615 px`) produce, pulse, spice, and grain photos normalized onto `1000×1000` light studio WebPs, attributed per file in `data/product_images.csv` (`CC0` / `Public domain` / `CC BY` / `CC BY-SA`).
-- **AI Studio Product Photography (`ai_studio_photo`):** Generic, unbranded or minimally labeled (`FRESH MILK`, `BASMATI RICE`, `SUNFLOWER OIL`, `DETERGENT POWDER`) `1000×1000` studio WebPs with zero third-party brand trademarks, clearly marked `verified=False`.
-- **Category fallback SVGs:** Authored in-house for Thelawala Grocery Search (`internal-svg`).
+- **100% WebP Product Photography Coverage (1,100 / 1,100 SKUs across all 10 categories):** Every catalog SKU resolves to a genuine `1:1` `1000×1000` raster WebP asset in `data/product_images.csv` (with category SVGs preserved solely as an offline safety fallback).
+- **Open Food Facts product photos (`49 verified` SKUs):** Attributed in `data/product_images.csv` (`license` column) under **CC BY-SA 3.0 / ODbL**.
+- **Wikimedia Commons & Openverse CC photography (`wikimedia_commons`, `openverse`):** High-resolution (`>= 400 px` native longest edge) produce, pulse, spice, beverage, dairy, oil, household, and personal-care photos normalized onto `1000×1000` light studio WebPs (`assets/images/studio/`), attributed per file in `data/product_images.csv`.
+- **AI Studio Product Photography (`ai_studio_photo`):** Generic, cleanly labeled (`FRESH MILK`, `BASMATI RICE`, `SUNFLOWER OIL`, `DETERGENT POWDER`, etc.) `1000×1000` studio WebPs with zero third-party brand trademarks, marked `verified=False`.
+- **Category fallback SVGs:** Authored in-house for Thelawala Grocery Search (`internal-svg`) for graceful degradation if an image file is unavailable.

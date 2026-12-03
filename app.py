@@ -376,21 +376,25 @@ html, body, [class*="css"] {
 }
 
 .tw-card-thumb {
-    width: 84px;
-    height: 84px;
+    width: 96px;
+    height: 96px;
     aspect-ratio: 1 / 1;
     flex-shrink: 0;
-    border-radius: 12px;
+    border-radius: 14px;
     overflow: hidden;
     background: var(--tw-surface-thumb);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     border: 1px solid var(--tw-border);
-    box-shadow: var(--tw-glass-highlight);
+    box-shadow: var(--tw-glass-highlight), 0 2px 8px rgba(15, 118, 110, 0.06);
     display: flex;
     align-items: center;
     justify-content: center;
     position: relative;
+}
+
+.tw-card-thumb-photo {
+    background: #ffffff;
 }
 
 .tw-card-thumb img {
@@ -398,11 +402,28 @@ html, body, [class*="css"] {
     height: 100%;
     object-fit: cover;
     display: block;
+    transition: transform 0.2s ease;
+}
+
+.tw-card:hover .tw-card-thumb img {
+    transform: scale(1.04);
 }
 
 .tw-card-thumb-emoji {
     font-size: 2rem;
     line-height: 1;
+}
+
+.tw-verified-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.08rem 0.42rem;
+    border-radius: var(--tw-radius-pill);
+    background: rgba(13, 148, 136, 0.14);
+    color: var(--tw-brand);
+    font-size: 0.71rem;
+    font-weight: 700;
 }
 
 .tw-card-body {
@@ -412,8 +433,8 @@ html, body, [class*="css"] {
 
 @media (max-width: 640px) {
     .tw-card-thumb {
-        width: 68px;
-        height: 68px;
+        width: 76px;
+        height: 76px;
     }
 }
 
@@ -952,19 +973,22 @@ def _render_product_card(
         if image_mapper is not None
         else None
     )
+    verified_badge_html = ""
     if resolved is not None and resolved.data_uri:
-        alt_text = (
-            f"{safe_name} - {safe_brand} ({safe_size})"
-            if resolved.verified
-            else f"{safe_name} ({safe_cat} category illustration)"
-        )
-        title_attr = (
-            f"Verified product image ({html.escape(resolved.image_source)})"
-            if resolved.verified
-            else f"{safe_cat} category fallback"
-        )
+        is_photo = resolved.relative_path.lower().endswith(".webp")
+        thumb_cls = "tw-card-thumb tw-card-thumb-photo" if is_photo else "tw-card-thumb"
+        if resolved.verified:
+            alt_text = f"{safe_name} - {safe_brand} ({safe_size})"
+            title_attr = f"Verified product photograph ({html.escape(resolved.image_source)})"
+            verified_badge_html = '<span class="tw-verified-dot" title="Verified exact product match">✓ Verified</span>'
+        elif is_photo:
+            alt_text = f"{safe_name} - {safe_cat} product photo"
+            title_attr = f"Studio product photograph ({html.escape(resolved.image_source)})"
+        else:
+            alt_text = f"{safe_name} ({safe_cat} category illustration)"
+            title_attr = f"{safe_cat} category fallback"
         thumb_html = (
-            f'<div class="tw-card-thumb" title="{title_attr}">'
+            f'<div class="{thumb_cls}" title="{title_attr}">'
             f'<img src="{resolved.data_uri}" alt="{alt_text}" loading="lazy" />'
             f"</div>"
         )
@@ -985,7 +1009,7 @@ def _render_product_card(
                     <span class="tw-card-price">₹{item.price:.2f}</span>
                 </div>
                 <div class="tw-card-meta">
-                    <strong>{safe_brand}</strong> {own_brand_html} · {safe_cat} · {safe_size}
+                    <strong>{safe_brand}</strong> {own_brand_html} {verified_badge_html} · {safe_cat} · {safe_size}
                 </div>
                 <div class="tw-badge-row">
                     <span class="tw-stock-pill {stock_css}">{safe_stock}</span>
