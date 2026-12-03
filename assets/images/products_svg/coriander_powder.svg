@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Coriander">
+  <defs>
+    <linearGradient id="pbg-coriander_powder" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#dcfce7"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="16" fill="url(#pbg-coriander_powder)"/>
+  <rect x="40" y="32" width="40" height="50" rx="5" fill="#bbf7d0" stroke="#15803d" stroke-width="2.2"/><rect x="40" y="24" width="40" height="8" rx="2" fill="#166534"/><circle cx="60" cy="58" r="8" fill="#22c55e"/>
+  <text x="60" y="106" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="700" fill="#15803d">Coriander</text>
+</svg>

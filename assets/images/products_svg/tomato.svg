@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Tomato">
+  <defs>
+    <linearGradient id="pbg-tomato" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fee2e2"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="16" fill="url(#pbg-tomato)"/>
+  <circle cx="60" cy="60" r="24" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/><ellipse cx="52" cy="52" rx="6" ry="4" transform="rotate(-25 52 52)" fill="#fca5a5" opacity="0.65"/><path d="M60 36 C55 28 47 31 48 36 C53 35 57 36 60 36 Z" fill="#16a34a"/><path d="M60 36 C65 28 73 31 72 36 C67 35 63 36 60 36 Z" fill="#16a34a"/><path d="M60 36 V26" stroke="#15803d" stroke-width="3" stroke-linecap="round"/>
+  <text x="60" y="106" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="700" fill="#dc2626">Tomato</text>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Brinjal">
+  <defs>
+    <linearGradient id="pbg-brinjal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f3e8ff"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="16" fill="url(#pbg-brinjal)"/>
+  <path d="M54 32 C42 42 38 64 46 78 C52 86 68 86 74 76 C80 64 74 42 66 32 Z" fill="#7e22ce" stroke="#581c87" stroke-width="2"/><path d="M50 35 Q60 26 70 35 L64 41 L60 37 L56 41 Z" fill="#16a34a"/><path d="M60 31 V22" stroke="#15803d" stroke-width="3" stroke-linecap="round"/>
+  <text x="60" y="106" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="700" fill="#6b21a8">Brinjal</text>
+</svg>

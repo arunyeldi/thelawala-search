@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Full Cream">
+  <defs>
+    <linearGradient id="pbg-full_cream_milk" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="16" fill="url(#pbg-full_cream_milk)"/>
+  <rect x="44" y="30" width="32" height="54" rx="4" fill="#fffbeb" stroke="#b45309" stroke-width="2.4"/><path d="M44 30 L52 18 H68 L76 30" fill="#fde68a" stroke="#b45309" stroke-width="2.4" stroke-linejoin="round"/><circle cx="60" cy="58" r="9" fill="#f59e0b" opacity="0.35" stroke="#b45309" stroke-width="1.8"/>
+  <text x="60" y="106" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="700" fill="#b45309">Full Cream</text>
+</svg>

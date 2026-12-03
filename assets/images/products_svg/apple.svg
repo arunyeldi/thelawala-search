@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Apple">
+  <defs>
+    <linearGradient id="pbg-apple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fee2e2"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="16" fill="url(#pbg-apple)"/>
+  <path d="M60 36 C44 32 34 48 38 66 C41 80 51 86 60 82 C69 86 79 80 82 66 C86 48 76 32 60 36 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2"/><path d="M60 36 C60 26 68 20 74 22 C72 29 66 34 60 36 Z" fill="#22c55e"/><path d="M60 36 V26" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="60" y="106" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="700" fill="#dc2626">Apple</text>
+</svg>

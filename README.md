@@ -197,16 +197,16 @@ python -m thelawala_search.image_enrichment --no-remote
 ### Verification Process
 `score_product_match()` evaluates each candidate across multiple attributes:
 - **Brand:** Exact token containment or RapidFuzz `token_set_ratio >= 88`.
-- **Product Name:** Core token overlap (`>= 75%` for `verified`) plus fuzzy similarity, preventing cross-product mismatches (e.g., `Tea` vs. `Coffee`).
-- **Pack Size & Category:** Canonical unit/size comparison via `parse_size()` and category token alignment.
+- **Product Name & Variant:** Core token overlap (`>= 75%` for `verified`) plus fuzzy similarity, preventing cross-product mismatches (e.g., `Tea` vs. `Coffee`) and isolating `Premium` vs. regular variants.
+- **Pack Size & Category:** Strict canonical unit/size match (`<= 10%` tolerance required for `verified`) via `parse_size()` and category token alignment; size mismatches or missing candidate sizes are downgraded to `needs_review`.
 - **Statuses in `data/product_images.csv`:**
-  - `verified` (`verified=True`, `match_confidence >= 0.85`): Confirmed match, cached locally and displayed as the product photo.
-  - `needs_review` (`verified=False`, `0.60 <= match_confidence < 0.85`): Candidate recorded for human review; customer UI displays the category fallback.
-  - `fallback` (`verified=False`): Private-label, generic, or unmatched SKUs; displays the category SVG.
+  - `verified` (`verified=True`, `match_confidence >= 0.85`): Confirmed brand, product, variant, and pack-size match with `>= 400 px` native resolution, cached locally as a `1000×1000` `1:1` studio WebP.
+  - `needs_review` (`verified=False`, `0.60 <= match_confidence < 0.85` or variant/size/resolution mismatch): Candidate recorded for human review; customer UI displays fallback imagery.
+  - `fallback` (`verified=False`): Private-label, generic, or unmatched SKUs.
   - `missing` (`verified=False`): Missing/invalid path or unknown SKU; degrades gracefully to category/default SVG.
 
 ### Local Caching Strategy
-- Verified product images are resized to max `320x320` and compressed as **WebP** (`assets/images/products/<sha1>.webp`), deduplicated by image URL so supplier-duplicate SKUs share one cached file.
+- Verified product images (`>= 400 px` native longest edge; low-resolution sources are never artificially upscaled) are centered on a **`1000×1000` `1:1` light studio canvas (`#F8FAFC`)** and saved as **WebP** (`quality=88`, `assets/images/products/<sha1>.webp`), deduplicated by image URL so supplier-duplicate SKUs share one cached file.
 - All assets are committed to the repository so **Streamlit Cloud** serves cards with **zero external HTTP requests** at render time.
 - `_is_safe_asset_path()` blocks path traversal (`..`), absolute paths, unsupported extensions, and empty/missing files.
 
