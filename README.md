@@ -1,18 +1,27 @@
 # Thelawala Grocery Search
 
-A fast, local Python search engine for the Thelawala online grocery catalog, built for the Two Theta take-home assignment.
+> **Turning natural English, Telugu, and Hindi grocery searches into the right, deliverable products—fast, locally, and aligned with business rules.**
 
-Customers type short, everyday queries—mixing English, Telugu, Hindi, spelling mistakes, brands, budgets, and pack sizes—and expect relevant, deliverable products at the top. This project turns those queries into up to 10 ranked catalog SKUs while enforcing business rules and data hygiene.
+Built for the **Two Theta** take-home assignment. Out of **6,578** historical searches in the supplied logs, **2,782 (42.3%)** previously returned zero results. This search engine resolves multilingual aliases, spelling mistakes, brand requests, budgets, pack sizes, and messy supplier data to return up to **10 ranked, deliverable SKUs** in **~1 ms**.
 
 ---
 
-## 1. Quick Start & How to Run
+## Table of Contents
+1. [Quick Start](#1-quick-start)
+2. [Before vs. After Impact](#2-before-vs-after-impact)
+3. [System Architecture](#3-system-architecture)
+4. [Data Findings & Hygiene (Section 3.4)](#4-data-findings--hygiene-section-34)
+5. [Retrieval & Ranking Logic](#5-retrieval--ranking-logic)
+6. [Business Decisions (B1–B7)](#6-business-decisions-b1b7)
+7. [Evaluation & 20,000-Product Scalability](#7-evaluation--20000-product-scalability)
+8. [Known Weak Points & Future Improvements](#8-known-weak-points--future-improvements)
+9. [Project Structure & Optional Extras](#9-project-structure--optional-extras)
 
-### Prerequisites
-- Python 3.10 or newer
-- `pip`
+---
 
-### Setup
+## 1. Quick Start
+
+### Prerequisites & Setup
 ```bash
 python -m venv .venv
 # Windows
@@ -27,118 +36,115 @@ pip install -r requirements.txt
 ```bash
 streamlit run app.py
 ```
-The app provides one search box and displays up to 10 results with **name**, **brand**, **category**, **size**, **price (₹)**, and an **In stock / Out of stock** badge (including the **restock date** when known).
+- Single search box with quick-test demo buttons (`milk`, `oil under 200`, `paalu`, `kandi pappu`, `godavari milk`, `panner`, `apple under 250`, `atta 5kg`).
+- Displays **name, brand, category, size, price (₹)**, **In stock / Out of stock** status (with restock date when known), response time, and parsed-query developer details.
 
 ### Run Batch Search (CLI)
 ```bash
 python src/thelawala_search/batch.py -i sample_queries.txt -o sample_results.jsonl
 ```
-- Reads one query per line from the input `.txt` file.
-- Writes one valid JSON object per line (`{"query": "...", "results": [...]}`) in the exact same order, preserving the original query text, capping results at 10 valid catalog SKUs, and returning `[]` when nothing matches (including blank lines).
-- A pre-generated sample run is included in [`sample_queries.txt`](sample_queries.txt) and [`sample_results.jsonl`](sample_results.jsonl).
+- Reads one query per line from the input `.txt` file and outputs valid JSONL (`{"query": "...", "results": [...]}`) in the **exact same line order**, preserving original query text and returning `[]` for blank/unmatched queries.
+- Pre-generated deliverable: [`sample_queries.txt`](sample_queries.txt) → [`sample_results.jsonl`](sample_results.jsonl).
 
 ### Run Automated Tests
 ```bash
 python -m pytest tests/ -v
 ```
+All **36 tests** pass with zero warnings.
 
 ---
 
-## 2. Project Structure
+## 2. Before vs. After Impact
 
-```text
-thelawala-search/
-├── data/
-│   ├── catalog.csv              # 1,102 catalog SKUs across 11 categories & 3 suppliers
-│   ├── inventory.csv            # 1,070 stock rows (active / discontinued, stock_qty, restock_eta)
-│   └── search_log.jsonl         # 6,578 historical searches & click/cart/browse/sponsored events
-├── src/
-│   └── thelawala_search/
-│       ├── __init__.py          # Package exports
-│       ├── data_loader.py       # Data validation, price/size normalization, typo cleanup, stock join
-│       ├── query_parser.py      # Multilingual aliases, brands, budgets, pack sizes, milk intent
-│       ├── log_signals.py       # Organic search vs. browse vs. sponsored signal extraction
-│       ├── engine.py            # Inverted index, field-weighted BM25, RapidFuzz, B1-B7 & dedup
-│       └── batch.py             # CLI batch runner outputting JSONL
-├── extras/                      # Optional evaluation, analytics, and UI helpers kept separate
-│   ├── evaluation.py            # Precision@10, Recall@10, NDCG@10, MRR benchmark across modes
-│   ├── analytics.py             # Historical search log summary & Streamlit expander
-│   └── ui_extras.py             # Additional query chip / intent helpers
-├── tests/
-│   └── test_search.py           # 36 pytest tests (data, parser, logs, B1-B7, batch, 20k scale, UI)
-├── app.py                       # Streamlit search interface (with demo buttons & developer details)
-├── sample_queries.txt           # 20 assignment example queries
-├── sample_results.jsonl         # Generated batch output for sample_queries.txt
-├── requirements.txt
-├── README.md
-└── AI_USAGE.md
+| Metric / Scenario | Lexical Baseline | Full Engine (Final) |
+|---|---:|---:|
+| **Precision@10** (23 golden queries) | 0.4217 | **0.8857** |
+| **NDCG@10** | 0.4852 | **1.0000** |
+| **MRR (Mean Reciprocal Rank)** | 0.5606 | **1.0000** |
+| **Zero-Result Rate** (on valid queries) | 36.84% | **0.00%** |
+| **Search Success Rate** | 65.22% | **100.00%** |
+
+| Query | Earlier Behavior | Final Behavior |
+|---|---|---|
+| `cheap rice` | Returned *Iodised Salt* (₹22) & *Rice Flour* (₹35) first | **Sona Masoori Rice (₹57, ₹71)** and **Basmati Rice** cheapest-first |
+| `eggplant` | `[]` (0 results) | **6 Brinjal SKUs** (`Purple Brinjal`, `Green Long Brinjal`) |
+| `red lentils` | *Red Chilli Powder* filled top 6 slots | **100% Masoor Dal** (in-stock first, out-of-stock with ETA below) |
+| `ghee under 500` | *Gingelly Oil* & *Groundnut Oil* filled slots 6–10 | **100% Ghee** under ₹500 |
+| `kandi pappu` | Mixed *Chana Dal* / *Moong Dal* at bottom | **100% Toor Dal** |
+| `cheapest milk` | Included *Flavoured Milk* at ₹28 | **100% plain dairy milk** sorted ₹23–₹33 |
+| `apple under 250` | Missed ₹22,264–₹23,068 apples stored in paise | Normalizes to **₹222.64–₹230.68** and returns all 7 Apple SKUs |
+
+---
+
+## 3. System Architecture
+
+The search index is built **once at startup** (`SearchEngine.from_files` / `ThelawalaSearchEngine`) and serves every query in **~1 ms** with zero external API calls.
+
+```mermaid
+flowchart LR
+    A["Data Files<br/>catalog.csv, inventory.csv,<br/>search_log.jsonl"] --> B["Data Loader<br/>Price INR normalization,<br/>typo cleanup, stock join,<br/>discontinued drop"]
+    B --> C["One-Time Index<br/>Field-Weighted BM25 (3:2:1:1)<br/>+ Inverted Index + Log Signals"]
+    Q["Customer Query<br/>(English / Telugu / Hindi)"] --> P["Query Parser<br/>Budget, Size, Brand,<br/>Unicode Tokens, Aliases"]
+    P --> R["Hybrid Retrieval<br/>BM25 + RapidFuzz (>=82)"]
+    C --> R
+    R --> F["Hard Filters & Guards<br/>Budget Filter, Name-Match Guard,<br/>Full-Coverage Multi-Word Filter,<br/>Plain Milk / Plain Rice Rules"]
+    F --> S["Business Scoring & Tiering<br/>B1 Brand, B4 Size, B5 Milk,<br/>B7 Organic Logs, Stock Tier"]
+    S --> D["Twin Deduplication<br/>& Top-10 Cap"]
+    D --> O["Output<br/>Up to 10 Ranked SKUs"]
 ```
 
 ---
 
-## 3. Data Findings & How They Are Handled (Section 3.4)
+## 4. Data Findings & Hygiene (Section 3.4)
 
-Before writing the ranking logic, we audited all three supplied files and found five important data issues:
-
-1. **Suppliers do not use the same price unit:**
-   - All 150 rows from `metro_feed` store prices in **paise** (100× rupees, e.g., `16700` for ₹167.00 Toor Dal, `32600` for ₹326.00 20L Water).
-   - Additionally, 6 rows in `Fruits & Vegetables` from `thela_direct` and `local_vendor` have 100× price outliers (Apples at `22264`–`23068`, Lemons at `1012`–`1022`), while all other produce is under ₹112.
-   - **Fix (`data_loader.py`):** `normalize_price_rupees()` divides `metro_feed` prices and `Fruits & Vegetables` prices `>= 500` by `100.0` so every price filter (`oil under 200`, `apple under 250`) and sort (`cheap rice`) operates on true INR.
-
-2. **Products that should never be shown:**
-   - `inventory.csv` marks **82 SKUs** as `discontinued` (all with `stock_qty = 0`).
-   - Catalog names also contain spelling defects (`Tonned`, `Pwdr`, `Turmaric`, `Choclate`, `Ltremon`, `Ltrime`, `Ltrotion`, `Sun Flower`) and inconsistent casing/spacing.
-   - **Fix (`data_loader.py`):** Discontinued SKUs are dropped during loading, and `clean_catalog_text()` repairs known catalog typos before indexing while preserving original display names.
-
-3. **Not every catalog product has an inventory row:**
-   - `catalog.csv` has **1,102** SKUs while `inventory.csv` has **1,070** rows: **41 catalog SKUs have no inventory row** (and 9 inventory rows do not appear in the catalog).
-   - **Fix (`data_loader.py` & `engine.py`):** Missing inventory rows are marked `inventory_known = False` (`stock_status = "unknown"`) rather than silently assumed in stock, and excluded from customer-facing search results (see B6).
-
-4. **Near-duplicate products with the same name and pack size:**
-   - Normalized `(name, brand, size)` checks reveal **11 duplicate pairs (22 rows)**—for example `sona masoori rice (Kisanpur)` vs `sona masoori rice (Kisanpur) (New)` (`25 Kg`), double-spaced `Golconda Grains Rice  Flour 1 kg`, `Bombay Rava`, `Eggs`, `Maida`, and `Cola`.
-   - **Why duplicates hurt results:** Two near-identical SKUs consume 2 of the 10 top slots and push distinct alternatives out of view.
-   - **Fix (`data_loader.py` & `engine.py`):** Each product gets a canonical `dedup_key` (ignoring `(New)`, parenthetical tags, and extra spaces). During final top-10 emission, only the highest-ranked SKU per `dedup_key` is kept.
-
-5. **Search log reliability (`search_log.jsonl`):**
-   - Out of **6,578** searches, **2,782 (~42.3%)** returned zero results. Across **7,555** logged interaction events: **3,057** are organic search clicks, **1,603** are organic search add-to-cart events, **2,787** come from catalog browsing (`source: "browse"`), and **108** are paid placements (`sponsored: true`).
-   - **Fix (`log_signals.py`):** Sponsored clicks are ignored completely, organic search interactions drive query-specific affinity (`add_to_cart` weighted 2× `click`), and browse events only contribute a weak global popularity prior (see B7).
+| Audit Question | What We Found in the Supplied Data | How We Handle It |
+|---|---|---|
+| **Do all suppliers use the same price unit?** | **No.** All **150** `metro_feed` rows store prices in **paise** (`16700` = ₹167). Plus **6** `Fruits & Vegetables` rows from `thela_direct`/`local_vendor` have 100× outliers (Apples at `22264`–`23068`, Lemons at `1012`–`1022`). | `normalize_price_rupees()` divides `metro_feed` prices and `Fruits & Vegetables` prices `>= 500` by `100.0` before indexing/filtering. |
+| **Are there products that should never be shown?** | **Yes.** `inventory.csv` marks **82 SKUs** as `discontinued` (`stock_qty = 0`). Catalog text also contains typos (`Tonned`, `Pwdr`, `Turmaric`, `Choclate`, `Ltremon`, `Ltrime`, `Ltrotion`, `Sun Flower`). | Discontinued SKUs are removed on load. `clean_catalog_text()` fixes known spelling defects while keeping original display names intact. |
+| **Does every catalog product have a stock row?** | **No.** `catalog.csv` has **1,102** SKUs vs. **1,070** rows in `inventory.csv` (**41 catalog SKUs missing** from inventory; 9 inventory rows not in catalog). | Missing-inventory SKUs are flagged `inventory_known=False` (`stock_status="unknown"`) and excluded from customer search results (B6). |
+| **Are there products with the same name and size?** | **Yes.** Normalized `(name, brand, size)` checks find **11 duplicate pairs (22 rows)** (e.g. `sona masoori rice (Kisanpur)` vs `(New)`, double-spaced `Rice  Flour 1 kg`, `Bombay Rava`, `Eggs`, `Maida`, `Cola`). | Each SKU gets a canonical `dedup_key`. Top-10 emission keeps only the best-ranked SKU per `dedup_key` so duplicates don't waste result slots. |
+| **Which log events can you trust?** | Across **6,578** searches (**7,555** events): **3,057** organic search clicks, **1,603** organic search add-to-carts, **2,787** browse events, and **108** `sponsored: true` events. | Exclude `sponsored: true` completely. Weight organic `search` (`add_to_cart` 2× `click`) for query affinity + popularity; down-weight `browse` into global popularity only (B7). |
 
 ---
 
-## 4. How the Search Engine Works
+## 5. Retrieval & Ranking Logic
 
-1. **One-Time Index Build (`SearchEngine.__init__`):**
-   - Loads cleaned catalog + inventory rows, builds an inverted token index, and computes field-weighted **BM25** statistics (`name` = 3×, `brand` = 2×, `category` = 1×, `description` = 1×).
-2. **Query Parsing (`query_parser.py`):**
-   - Extracts explicit price bounds (`under 200`, `below ₹500`, `above 100`), cheapest-first intent (`cheap`, `cheapest`, `lowest price`), and pack sizes (`5kg`, `1 litre`, `500 ml`, or shorthand like `atta 5`).
-   - Preserves Unicode combining marks so Telugu (`పాలు`, `పెరుగు`, `కందిపప్పు`, `బెల్లం`, `గుడ్లు`) and Hindi (`दूध`, `चावल`, `दही`, `आटा`) queries tokenize cleanly, and expands local-language/English synonyms (`paalu` → `milk`, `kandi pappu` → `toor dal`, `munagakaya` → `drumstick`, `gede paalu` → `buffalo milk`, `eggplant` → `brinjal`, `red lentils` → `masoor dal`).
-   - Detects explicit brands (including short aliases like `godavari` → `Godavari Dairy`) and plain-milk vs. flavoured/chocolate-milk intent.
-3. **Hybrid Scoring & Typo Recovery (`engine.py`):**
-   - Scores exact/expanded tokens with field-weighted BM25.
-   - For out-of-vocabulary ASCII tokens (`len >= 3`, e.g., `panner`, `chocolaate`), falls back to **RapidFuzz** `fuzz.ratio >= 82.0` against the catalog vocabulary.
-   - When strong product-name matches exist (e.g., `ghee`, `atta`), excludes bucket-category-only matches (like oils in `Oils & Ghee` when searching `ghee under 500`, or sugar in `Atta, Rice & Dal` when searching `atta 5kg`) while keeping pure category searches (`beverages`, `snacks`, `spices`) working.
-   - Applies B1–B7 business rules, sorts by stock tier then relevance (or price for `cheap` queries), deduplicates twin SKUs, and returns up to 10 results.
+### Step-by-Step Query Pipeline
+1. **Query Parsing (`query_parser.py`):**
+   - Extracts explicit price bounds (`under 200`, `below ₹500`, `above 100`), cheapest-first intent (`cheap`, `cheapest`, `lowest price`), and pack sizes (`5kg`, `1 litre`, `500 ml`, or shorthand `atta 5`).
+   - Preserves Unicode combining vowel marks so Telugu (`పాలు`, `పెరుగు`, `కందిపప్పు`, `బెల్లం`, `గుడ్లు`) and Hindi (`दूध`, `चावल`, `दही`, `आटा`) tokenize intact.
+   - Expands curated local-language & English aliases (`paalu` → `milk`, `kandi pappu` → `toor dal`, `munagakaya` → `drumstick`, `gede paalu` → `buffalo milk`, `eggplant` → `brinjal`, `red lentils` → `masoor dal`) and detects brands (including short forms like `godavari` → `Godavari Dairy`).
+2. **Candidate Scoring (`engine.py`):**
+   - **Field-weighted BM25:** `name` (`3.0×`), `brand` (`2.0×`), `category` (`1.0×`), `description` (`1.0×`).
+   - **Fuzzy typo recovery:** Out-of-vocabulary ASCII tokens (`len >= 3`, e.g., `panner`, `chocolaate`) are matched against catalog vocabulary via RapidFuzz (`fuzz.ratio >= 82.0`).
+   - **Precision guards:**
+     - *Bucket-category guard:* When `>= 3` product-name matches exist (e.g., `ghee`, `atta`), category-only matches (`Oils & Ghee` oils, `Atta, Rice & Dal` sugar) are excluded, while pure category searches (`beverages`, `snacks`, `spices`, `dairy`) continue to work.
+     - *Multi-word coverage guard:* When `>= 3` candidates match **all** non-brand tokens (e.g., `toor + dal`, `masoor + dal`), partial single-token matches are excluded.
+     - *Plain-item guards:* Unflavored `milk` prioritizes plain dairy milk over chocolate/bakery/powder; plain `rice` / `cheap rice` prioritizes grain rice over `Rice Flour`, `Rice Bran Oil`, and `Baby Cereal - Rice`.
+3. **Final Sort Key:**
+   - Normal queries: `(is_in_stock tier, -total_score, price, sku_id)`
+   - Price-oriented queries (`cheap rice`, `cheapest milk`): `(is_in_stock tier, price, -total_score, sku_id)` after enforcing a `0.70 × max_text` relevance floor and name-match filter.
 
 ---
 
-## 5. Business Decisions (B1–B7)
+## 6. Business Decisions (B1–B7)
 
-| Rule | Situation | Decision | Why |
+| Rule | Competing Needs | Decision | Rationale |
 |---|---|---|---|
-| **B1** | Own brands (`Thela Select`, `Thela Fresh`) vs. customer-requested brand | **Requested brand wins** (+4.5 boost for matching brand, -2.0 penalty for others); own brands get a mild **+0.45 tie-breaker** only on unbranded queries. | When a customer asks for `godavari milk`, showing another brand first breaks trust. On generic queries (`milk`, `rice`), a gentle private-label boost supports business margin without hurting relevance. |
-| **B2** | Out-of-stock products: hide vs. show with restock date | **Two-tier ranking:** In-stock items always rank above active out-of-stock items; out-of-stock items appear below them with their `restock_eta` shown. | Operations needs deliverable items first so customers can check out immediately, while Category Management keeps unavailable items discoverable with transparent restock dates. |
-| **B3** | Budget (`oil under 200`, `ghee under 500`) | **Hard price filter** (`price <= max_price`). | A stated budget is a firm constraint—showing a ₹250 bottle for `oil under 200` violates user intent even if its text score is high. |
-| **B4** | Pack size (`atta 5kg`, `milk 1 litre`) | **Compatible-unit proximity boost:** exact/within 5% gets +2.2, within 25% gets +0.8, mismatched units get 0; other sizes remain visible below exact matches. | Customers strongly prefer the requested pack size first, but still prefer seeing `10 kg` or `1 kg` Atta as fallback options rather than an empty page if `5 kg` is out of stock. |
-| **B5** | Generic `milk` vs. chocolate, powder, or bakery items | When `milk` is searched without flavour/sweet modifiers, **plain dairy milk** gets +2.2 while chocolate/bakery items (-4.0) and milk powder/flavoured milk (-2.5) are penalized. Skipped for `MILK CHOCOLAATE`. | Someone typing `milk` wants everyday dairy milk, whereas someone typing `MILK CHOCOLAATE` explicitly wants chocolate milk/bars. |
-| **B6** | Discontinued SKUs & SKUs missing an inventory row | **Exclude both** from customer-facing search results (82 discontinued + 41 unknown-inventory SKUs). | Discontinued items cannot be ordered, and SKUs with no stock record cannot be verified as deliverable or given an accurate `In stock / Out of stock` badge. |
-| **B7** | Search history (`search` vs. `browse` vs. `sponsored`) | **Exclude `sponsored: true`** completely; trust organic `search` (`add_to_cart` 2× `click`) for query affinity + global popularity; give `browse` low weight (0.2–0.5) in global popularity only. | Sponsored clicks reflect paid placement rather than organic relevance, and browsing clicks lack query-level search intent. Using `log1p`-damped bounded weights prevents popularity from overriding text relevance. |
+| **B1** | Own brands (`Thela Select`, `Thela Fresh`) vs. requested brand | **Requested brand wins** (+4.5 boost vs. -2.0 penalty); own brands get **+0.45** only on unbranded queries. | Overriding an explicit brand query (`godavari milk`) erodes trust; a mild tie-breaker on generic queries supports own-brand margin fairly. |
+| **B2** | Operations (hide out-of-stock) vs. Category Mgmt (show with ETA) | **Two-tier sort:** All in-stock items first; active out-of-stock items below with `restock_eta`. | Keeps checkout-ready items at the top while letting customers see restock dates for out-of-stock products. |
+| **B3** | Budget constraint (`oil under 200`) | **Hard filter** (`price <= max_price`). | Stated budgets are strict limits, not soft hints. |
+| **B4** | Pack size (`atta 5kg`) | **Same-unit proximity boost:** ≤5% diff (+2.2), ≤25% diff (+0.8); other sizes remain below. | Puts exact `5 kg` packs first while keeping `10 kg` / `1 kg` options visible if `5 kg` runs out. |
+| **B5** | Generic `milk` vs. chocolate/powder/bakery | Plain dairy milk boosted (+2.2); chocolate/bakery (-4.0) & powder/flavoured (-2.5) penalized unless requested. | `milk` users want everyday dairy milk; `MILK CHOCOLAATE` disables the penalty automatically. |
+| **B6** | Discontinued (82) & missing-inventory (41) SKUs | **Exclude both** from search results. | Discontinued items cannot be ordered, and unverified stock rows cannot promise delivery or display a reliable stock status. |
+| **B7** | Search logs (`search` vs. `browse` vs. `sponsored`) | **Ignore `sponsored: true`**; trust organic `search` (`add_to_cart` 2× `click`) for query affinity; use `browse` only as weak global popularity. | Eliminates paid-ad bias and browse noise; `log1p` damping caps log influence so popularity never overrides text relevance. |
 
 ---
 
-## 6. Quality Evaluation & Scalability (20,000 SKUs)
+## 7. Evaluation & 20,000-Product Scalability
 
-### Retrieval Quality (23 Rule-Defined Golden Queries)
-Evaluated via `python -m extras.evaluation` across the 23 assignment/Section 10 scenarios (rule-defined relevance from catalog attributes, distinct from human shopper labels):
+### Retrieval Quality (`python -m extras.evaluation`)
+Evaluated on 23 rule-defined golden queries derived from catalog attributes (distinct from human shopper labels):
 
 | Mode | Precision@10 | Recall@10 | NDCG@10 | MRR | Zero-Result Rate | Success Rate |
 |---|---:|---:|---:|---:|---:|---:|
@@ -147,35 +153,49 @@ Evaluated via `python -m extras.evaluation` across the 23 assignment/Section 10 
 | + Query parsing (Hybrid) | 0.6783 | 0.6802 | 0.8009 | 0.9239 | 0.0000 | 1.0000 |
 | **Full Engine (+ Business Rules & Logs)** | **0.8857** | **0.7719** | **1.0000** | **1.0000** | **0.0000** | **1.0000** |
 
-### Scalability (1,100 → 20,000 Products)
-- The inverted index, normalized fields, and log signals are built **once** at startup (`SearchEngine.from_files`), not per query.
-- Benchmarked on a 20,000-row synthetic catalog (`19,198` active indexed SKUs):
-  - **One-time index build:** ~2.1 seconds
-  - **Per-query latency:** ~1.8 ms to 34 ms across test queries (and ~0.5–2 ms on the 1,102-row catalog)
-- **What to check at 50,000+ SKUs:** Vocabulary-level fuzzy scanning currently loops over unique catalog tokens for out-of-vocabulary typos; at much larger vocabularies, pre-filtering vocabulary by first character / length bucket or using RapidFuzz `process.extract` / BK-tree would keep typo lookup constant-time.
+### Scalability (1,102 → 20,000 Products)
+- **Built once:** Inverted index, TF/IDF tables, normalized attributes, and log signals are precomputed during `SearchEngine.__init__` (cached in Streamlit via `@st.cache_resource`).
+- **20,000-row benchmark (`19,198` active indexed SKUs):**
+  - One-time index build: **~2.1 seconds**
+  - Per-query search latency: **~1.8–34 ms** (and **~0.5–2 ms** on the 1,102-row catalog)
+- **Next optimization at 50k+ SKUs:** Bucket vocabulary by `(length, prefix)` or use a BK-tree for OOV fuzzy matching instead of scanning all unique vocabulary tokens.
 
 ---
 
-## 7. Known Weak Points & Honest Limitations
+## 8. Known Weak Points & Future Improvements
 
-1. **Curated local-language dictionary:** Telugu/Hindi support (`paalu`, `kandi pappu`, `दूध`, `పెరుగు`, `బెల్లం`, `గుడ్లు`, etc.) relies on an explicit alias table rather than a full transliteration model, so unseen regional spellings won't automatically translate.
-2. **Compound / stuck-together typos:** Token-level fuzzy matching recovers single-word typos (`panner`, `chocolaate`), but cannot split concatenated words (e.g., `milkchocolate`) or merge split words (`pine apple`).
-3. **No semantic embeddings:** Broad descriptive queries without overlapping catalog words (e.g., `"healthy breakfast"` or `"party snacks"`) rely on literal token overlap unless mapped explicitly.
-4. **Supplier price heuristic:** Converting `Fruits & Vegetables` prices `>= 500` handles the observed Apple/Lemon 100× anomalies cleanly, but if a high-value bulk produce hamper over ₹500 were added later, supplier metadata should be fixed upstream.
-5. **Static log signals:** Search log weights are loaded from a static snapshot rather than updated online with time decay.
+1. **Curated multilingual dictionary:** Regional terms (`paalu`, `kandi pappu`, `బెల్లం`, `दूध`, etc.) rely on explicit alias tables—unseen spelling variants like `bhiyyam` or unmapped terms like `jamakaya` won't automatically translate without adding phonetic/transliteration rules.
+2. **Compound / split typos:** Single-token fuzzy matching fixes `panner` and `chocolaate`, but does not split merged words (`milkchocolate`) or merge split words (`pine apple`).
+3. **No semantic embeddings:** Broad intent queries with zero overlapping words (`"healthy breakfast"`) require explicit synonym rules or a lightweight local embedding reranker.
+4. **Price outlier heuristic:** Normalizing `Fruits & Vegetables` prices `>= 500` handles all observed Apple/Lemon 100× anomalies cleanly, but upstream supplier price units should be standardized in ETL.
+5. **Static log signals:** Log signals come from a static file rather than an online pipeline with recency decay.
 
 ---
 
-## 8. Optional Extras (Kept Separate in `extras/`)
+## 9. Project Structure & Optional Extras
 
-To keep the core package focused on search, retrieval, and batch processing, evaluation and log-analytics helpers are kept separately under [`extras/`](extras/):
-
-1. **Run the IR Evaluation Benchmark (Precision@10 / NDCG@10) from CLI:**
-   ```bash
-   python -m extras.evaluation
-   ```
-   Source: [`extras/evaluation.py`](extras/evaluation.py)
-
-2. **Historical Search-Log Analytics & UI Helpers:**
-   - [`extras/analytics.py`](extras/analytics.py) provides `summarize_search_log()` and `render_analytics_expander()` for inspecting historical `search_log.jsonl` stats and live Precision@10 tables.
-   - [`extras/ui_extras.py`](extras/ui_extras.py) provides standalone query-chip and intent-metadata rendering helpers.
+```text
+thelawala-search/
+├── data/
+│   ├── catalog.csv              # 1,102 SKUs across 11 categories & 3 suppliers
+│   ├── inventory.csv            # 1,070 stock rows (active / discontinued)
+│   └── search_log.jsonl         # 6,578 historical searches & interaction events
+├── src/thelawala_search/
+│   ├── __init__.py              # Package exports
+│   ├── data_loader.py           # Validation, INR price & size normalization, typos, dedup keys
+│   ├── query_parser.py          # Multilingual aliases, brands, budgets, pack sizes, milk intent
+│   ├── log_signals.py           # Organic search vs. browse vs. sponsored signal extraction
+│   ├── engine.py                # Inverted index, BM25, RapidFuzz, B1-B7 rules & SearchEngine
+│   └── batch.py                 # CLI batch runner outputting valid JSONL
+├── extras/                      # Optional evaluation, analytics, and UI helpers (kept separate)
+│   ├── evaluation.py            # CLI Precision@10 / NDCG@10 benchmark (`python -m extras.evaluation`)
+│   ├── analytics.py             # Historical search log summary & Streamlit expander
+│   └── ui_extras.py             # Standalone query chips & parsed-intent helpers
+├── tests/test_search.py         # 36 pytest tests (data, parser, logs, B1-B7, batch, 20k scale, UI)
+├── app.py                       # Streamlit search interface
+├── sample_queries.txt           # 20 assignment test queries
+├── sample_results.jsonl         # Generated batch output for sample_queries.txt
+├── requirements.txt
+├── README.md
+└── AI_USAGE.md
+```
