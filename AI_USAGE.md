@@ -2,33 +2,41 @@
 
 ## 1. AI Tools Used
 
-- **Antigravity AI Coding Assistant (Gemini):** Used as an interactive engineering pair-programmer for architecture design, iterative feature implementation, Streamlit UI/UX refinement, test authoring, and documentation under human review and approval at each step.
+- **Antigravity AI Coding Assistant (Gemini):** Used as a pair-programming assistant to audit the supplied datasets, design and optimize the hybrid retrieval pipeline, refactor extra features into `extras/`, write automated tests, and draft/review documentation.
 
 ---
 
-## 2. What AI Assisted With
+## 2. What AI Was Used For
 
-- **Data Auditing:** Generated a temporary read-only audit script to inspect `catalog.csv` (1,100 rows), `inventory.csv` (1,070 rows), and `search_log.jsonl` (6,500 lines), identifying duplicate `(name, brand, size)` groups, actual status labels (`in_stock`, `out_of_stock`, `discontinued`), 30 missing-inventory SKUs, and sponsored/browse event distributions.
-- **Backend & Evaluation:** Implemented `data_loader.py`, `query_parser.py`, `log_signals.py`, `engine.py`, `batch.py`, `__init__.py`, reproducible `evaluate_search()` metrics (`Precision@10`, `Recall@10`, `NDCG@10`, `MRR`), and precomputed query suggestions/recovery.
-- **Frontend (`app.py`):** Implemented the two-tab Streamlit experience (`Grocery Search` + `Analytics & Quality`) using native `st.pills`, `st.toggle`, `st.tabs`, aligned `st.columns(..., vertical_alignment="bottom")`, subtle glassmorphism, and responsive 2-column commerce cards.
-- **Testing & Docs:** Authored the 34-test `pytest` suite (`tests/test_search.py`), `README.md`, and `AI_USAGE.md`.
+1. **Dataset Auditing (Section 3.4):**
+   - Wrote read-only Python inspection scripts to audit `data/catalog.csv` (1,102 rows), `data/inventory.csv` (1,070 rows), and `data/search_log.jsonl` (6,578 lines).
+   - Identified `metro_feed` paise pricing (150 rows), `Fruits & Vegetables` 100× price outliers (Apples and Lemons), 82 `discontinued` SKUs, 41 catalog SKUs missing from `inventory.csv`, 11 near-duplicate `(name, brand, size)` pairs, catalog typos (`Tonned`, `Pwdr`, `Turmaric`, `Choclate`, `Ltremon`, `Ltrime`, `Ltrotion`), and top zero-result log queries.
 
----
+2. **Search Engine & Batch Implementation:**
+   - Implemented and refined [`src/thelawala_search/data_loader.py`](src/thelawala_search/data_loader.py), [`src/thelawala_search/query_parser.py`](src/thelawala_search/query_parser.py), [`src/thelawala_search/log_signals.py`](src/thelawala_search/log_signals.py), [`src/thelawala_search/engine.py`](src/thelawala_search/engine.py), and [`src/thelawala_search/batch.py`](src/thelawala_search/batch.py).
+   - Structured optional evaluation/analytics/UI helpers into [`extras/`](extras/) while keeping [`app.py`](app.py) focused strictly on the requested search interface.
 
-## 3. Independent Review, Testing & Issues Caught
-
-- **All features were executed and verified locally** in `.venv` (Python 3.11.5) via `python -m pytest tests/ -v` (`34 passed`), `streamlit run app.py` browser inspection (both light and dark modes), and CLI `batch.py` runs.
-- **Defects caught and fixed during human + automated verification:**
-  1. *Unicode tokenization bug:* `\w` regex split Telugu/Devanagari combining vowel signs (`పాలు` → `['ప', 'ల']`); fixed to preserve Unicode combining marks in `query_parser.py`.
-  2. *Pandas 3.x `None` coercion:* `pandas 3.1.2` coerced `None` in `restock_eta`/`updated_at` to `NaN`; fixed with explicit `dtype=object` columns in `data_loader.py`.
-  3. *Typo fallback granularity:* Whole-string `token_set_ratio` missed `panner` against `paneer <brand>`; switched to vocabulary-level `fuzz.ratio` (`>= 82.0`) in `engine.py`.
-  4. *Markdown code-block rendering in Streamlit status bar:* Blank `chips_html` left an indented `</div>` after a blank line, rendering `<span class="tw-latency">` as a code block in dark mode; fixed by emitting single-line HTML in `app.py` and adding an `AppTest` assertion.
-  5. *Mutually exclusive log event attribution:* Clarified `summarize_search_log` so `sponsored` (`708`) is counted separately before `browse` (`2,607`) and organic `search` (`1,273` clicks + `1,322` carts), summing cleanly to `5,910`.
+3. **Testing & Documentation:**
+   - Authored the 35-test `pytest` suite in [`tests/test_search.py`](tests/test_search.py), [`README.md`](README.md), and this disclosure.
 
 ---
 
-## 4. Suggestions Rejected or Deferred
+## 3. What Was Checked and Verified Manually
 
-- **External APIs, LLMs, or unrequested web frameworks:** Rejected to keep search 100% local, fast, and aligned with the assignment stack.
-- **Unverified product image URLs:** Rejected to avoid mismatched or fabricated product photography; category icons are used instead.
-- **Counting `sponsored: true` events or assuming missing inventory is in stock:** Rejected per business rules B6 and B7.
+Every component was executed and verified locally in `.venv` (Python 3.11.5):
+- **Automated test suite:** `python -m pytest tests/ -v` (**35 passed** with 0 warnings, covering unit checks, Section 4.2/10 queries, B1–B7 rules, batch JSONL contract, 20,000-product scalability, and Streamlit `AppTest`).
+- **Batch CLI output:** Executed `python src/thelawala_search/batch.py -i sample_queries.txt -o sample_results.jsonl` and inspected all 20 output lines for exact query preservation, line order, and valid catalog SKUs.
+- **IR evaluation benchmark:** Executed `python -m extras.evaluation` and inspected per-query results to verify bugs caught during testing:
+  - Fixed `cheap rice` returning `iodised salt (Kisanpur)` (due to category-level `"Atta, Rice & Dal"` matching) by requiring product-name matching and a `0.70 * max_text` relevance floor for price-sorted queries.
+  - Fixed `ghee under 500` and `atta 5kg` pulling in unrelated category-only items (`Oils & Ghee` oils / `Atta, Rice & Dal` sugar & rice) when strong product-name matches already exist.
+  - Fixed `eggplant` (0 results) and `red lentils` (returning Red Chilli Powder) by adding explicit synonym mappings (`eggplant` → `brinjal`, `red lentils` → `masoor dal`) plus zero-result log terms (`gede paalu`, `బెల్లం`, `గుడ్లు`).
+  - Fixed `batch.py` blank-line handling so blank input lines emit `{"query": ..., "results": []}` in exact line order instead of being skipped.
+  - Fixed `Pandas4Warning` from `inplace=True` in `data_loader.py`.
+
+---
+
+## 4. Suggestions Rejected
+
+- **External LLM / cloud search APIs:** Rejected so search runs 100% locally, deterministically, and in ~1–2 ms per query without external dependencies.
+- **Using `sponsored: true` clicks as positive signals or assuming missing inventory is in stock:** Rejected per B6 and B7.
+- **Keeping stale legacy image-enrichment assets:** Removed old `SKU0001`-mapped image files so the repository accurately reflects the current catalog and assignment scope.

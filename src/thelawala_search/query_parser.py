@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass
 from typing import Iterable
 
-from thelawala_search.data_loader import normalize_text, parse_size
+from .data_loader import normalize_text, parse_size
 
 _MAX_PRICE_RE = re.compile(
     r"\b(?:under|below|less\s+than|max|within|upto|up\s+to)\s*(?:rs\.?|inr|₹)?\s*(\d+(?:\.\d+)?)\b"
@@ -17,10 +17,11 @@ _MIN_PRICE_RE = re.compile(
     r"|(?:>=)\s*(\d+(?:\.\d+)?)\b"
 )
 _SIZE_RE = re.compile(
-    r"\b(\d+(?:\.\d+)?\s*(?:kg|kgs|g|gm|gms|grams?|ml|l|ltr|litres?|liters?|pcs?|pieces?))\b"
+    r"\b(\d+(?:\.\d+)?\s*(?:kg|kgs|g|gm|gms|grams?|ml|l|ltr|ltrs|litres?|liters?|pcs?|pieces?|nos))\b"
 )
+_BARE_TRAILING_NUM_RE = re.compile(r"\b(\d+(?:\.\d+)?)\s*$")
 _CHEAP_RE = re.compile(
-    r"\b(?:cheapest|cheap|lowest\s+price|low\s+price|budget|affordable)\b"
+    r"\b(?:cheapest|cheap|lowest\s+price|lowest|low\s+price|budget|affordable)\b"
 )
 _TOKEN_RE = re.compile(r"[^\s.,!?;:\"'()\[\]{}/\\|<>@#$%^&*~`+=_-]+")
 
@@ -48,24 +49,41 @@ _FLAVORED_MILK_TERMS: frozenset[str] = frozenset(
     }
 )
 
-# Multi-word phrases are applied before single-token aliases.
+# Multi-word phrases applied before single-token aliases.
 _PHRASE_ALIASES: tuple[tuple[str, str], ...] = (
     ("kandi pappu", "toor dal"),
+    ("కంది పప్పు", "toor dal"),
+    ("pesara pappu", "moong dal"),
+    ("senaga pappu", "chana dal"),
+    ("biyyam pindi", "rice flour"),
+    ("kobbari kaya", "coconut"),
+    ("gede paalu", "buffalo milk"),
+    ("low fat milk", "double toned milk"),
     ("red lentils", "masoor dal"),
     ("red lentil", "masoor dal"),
     ("pigeon pea", "toor dal"),
     ("pigeon peas", "toor dal"),
+    ("refined oil", "sunflower oil"),
+    ("idly rava", "bombay rava"),
+    ("idli rava", "bombay rava"),
+    ("dish wash", "dishwash"),
+    ("lady finger", "lady finger"),
 )
 
 _TOKEN_ALIASES: dict[str, str] = {
     # Telugu / transliterated
     "paalu": "milk",
+    "paal": "milk",
     "palu": "milk",
     "పాలు": "milk",
     "perugu": "curd",
     "పెరుగు": "curd",
+    "majjiga": "buttermilk",
+    "మజ్జిగ": "buttermilk",
     "kandipappu": "toor dal",
     "కందిపప్పు": "toor dal",
+    "pesarapappu": "moong dal",
+    "pappu": "dal",
     "biyyam": "rice",
     "బియ్యం": "rice",
     "vankaya": "brinjal",
@@ -74,14 +92,35 @@ _TOKEN_ALIASES: dict[str, str] = {
     "munagakaya": "drumstick",
     "munakkaya": "drumstick",
     "మునగకాయ": "drumstick",
+    "bendakaya": "lady finger",
     "sorakaya": "bottle gourd",
     "anapakaya": "bottle gourd",
     "ullipaya": "onion",
+    "ఉల్లిపాయ": "onion",
+    "tamata": "tomato",
+    "టమాట": "tomato",
     "bangaladumpa": "potato",
+    "allam": "ginger",
+    "vellulli": "garlic",
+    "kothimeera": "coriander",
+    "palakura": "spinach",
+    "nimmakaya": "lemon",
+    "నిమ్మకాయ": "lemon",
+    "pasupu": "turmeric powder",
+    "పసుపు": "turmeric powder",
+    "chintapandu": "tamarind",
+    "చింతపండు": "tamarind",
+    "bellam": "jaggery",
+    "బెల్లం": "jaggery",
+    "gudlu": "eggs",
+    "గుడ్లు": "eggs",
+    "kobbarikaya": "coconut",
     "neyyi": "ghee",
+    "నెయ్యి": "ghee",
     "venna": "butter",
     "nune": "oil",
     "pindi": "atta",
+    "sabbu": "soap",
     # Hindi / transliterated
     "दूध": "milk",
     "doodh": "milk",
@@ -90,8 +129,10 @@ _TOKEN_ALIASES: dict[str, str] = {
     "chawal": "rice",
     "दही": "curd",
     "dahi": "curd",
+    "chaas": "buttermilk",
     "आटा": "atta",
     "aata": "atta",
+    "ata": "atta",
     "घी": "ghee",
     "तेल": "oil",
     "tel": "oil",
@@ -105,6 +146,7 @@ _TOKEN_ALIASES: dict[str, str] = {
     "आलू": "potato",
     "aloo": "potato",
     "aalu": "potato",
+    "alu": "potato",
     "टमाटर": "tomato",
     "tamatar": "tomato",
     "हल्दी": "turmeric",
@@ -112,11 +154,44 @@ _TOKEN_ALIASES: dict[str, str] = {
     "दाल": "dal",
     "daal": "dal",
     "arhar": "toor",
-    # English synonyms
+    "baingan": "brinjal",
+    "bhindi": "lady finger",
+    "adrak": "ginger",
+    "lehsun": "garlic",
+    "palak": "spinach",
+    "nimbu": "lemon",
+    "imli": "tamarind",
+    "jeera": "cumin",
+    # Common query shortcuts & typos
+    "chai": "tea",
     "eggplant": "brinjal",
     "aubergine": "brinjal",
     "yogurt": "curd",
     "yoghurt": "curd",
+    "moringa": "drumstick",
+    "maggi": "instant noodles",
+    "maggie": "instant noodles",
+    "phenyl": "floor cleaner",
+    "harpic": "toilet cleaner",
+    "pampers": "baby diapers",
+    "panner": "paneer",
+    "paner": "paneer",
+    "panneer": "paneer",
+    "choclate": "chocolate",
+    "chocolaate": "chocolate",
+    "bscuits": "biscuits",
+    "drumsticck": "drumstick",
+    "turmaric": "turmeric",
+}
+
+_BRAND_ALIASES: dict[str, str] = {
+    "godavari": "godavari dairy",
+    "amma kitchen": "ammas kitchen",
+    "golconda": "golconda grains",
+    "annapurna": "annapurna mills",
+    "banjara": "banjara spice",
+    "malabar": "malabar leaf",
+    "krishna": "krishna valley",
 }
 
 
@@ -154,13 +229,24 @@ def _extract_price(
 def _extract_size(text: str) -> tuple[float | None, str | None, str]:
     """Extract canonical pack size from text and strip the matched phrase."""
     match = _SIZE_RE.search(text)
-    if not match:
-        return None, None, text
-    val, unit = parse_size(match.group(1))
-    if val is None or unit is None:
-        return None, None, text
-    cleaned = f"{text[:match.start()]} {text[match.end():]}"
-    return val, unit, normalize_text(cleaned)
+    if match:
+        val, unit = parse_size(match.group(1))
+        if val is not None and unit is not None:
+            cleaned = f"{text[:match.start()]} {text[match.end():]}"
+            return val, unit, normalize_text(cleaned)
+
+    # Shorthand like "atta 5" or "eggs 6"
+    bare = _BARE_TRAILING_NUM_RE.search(text)
+    if bare:
+        amount = float(bare.group(1))
+        prefix = text[: bare.start()].strip()
+        if amount > 0:
+            if re.search(r"\b(atta|rice|dal|flour|sugar|poha|rava)\b", prefix):
+                return amount * 1000.0, "g", normalize_text(prefix)
+            if re.search(r"\b(eggs?)\b", prefix):
+                return amount, "pcs", normalize_text(prefix)
+
+    return None, None, text
 
 
 def _apply_aliases(text: str) -> str:
@@ -174,24 +260,29 @@ def _apply_aliases(text: str) -> str:
 
     expanded_tokens: list[str] = []
     for tok in _TOKEN_RE.findall(updated):
-        mapped = _TOKEN_ALIASES.get(tok, tok)
-        expanded_tokens.extend(mapped.split())
+        mapped = _TOKEN_ALIASES.get(tok)
+        if mapped is None and tok.isascii():
+            collapsed_2 = re.sub(r"(.)\1{2,}", r"\1\1", tok)
+            collapsed_1 = re.sub(r"(.)\1+", r"\1", tok)
+            mapped = _TOKEN_ALIASES.get(collapsed_2) or _TOKEN_ALIASES.get(collapsed_1)
+        expanded_tokens.extend((mapped or tok).split())
     return " ".join(expanded_tokens)
 
 
 def _match_brand(text: str, known_brands: Iterable[str]) -> str | None:
-    """Match the longest whole-word brand name present in text."""
+    """Match the longest whole-word brand name or alias present in text."""
     if not text:
         return None
-    normalized_brands = sorted(
-        {normalize_text(b) for b in known_brands if normalize_text(b)},
-        key=len,
-        reverse=True,
-    )
-    for brand in normalized_brands:
+    normalized_set = {normalize_text(b) for b in known_brands if normalize_text(b)}
+    for brand in sorted(normalized_set, key=len, reverse=True):
         pattern = re.compile(rf"(?<!\w){re.escape(brand)}(?!\w)", re.UNICODE)
         if pattern.search(text):
             return brand
+    for alias, canonical in sorted(_BRAND_ALIASES.items(), key=lambda x: len(x[0]), reverse=True):
+        if canonical in normalized_set:
+            pattern = re.compile(rf"(?<!\w){re.escape(alias)}(?!\w)", re.UNICODE)
+            if pattern.search(text):
+                return canonical
     return None
 
 

@@ -13,7 +13,7 @@ if __package__ is None or __package__ == "":
     if str(_SRC_DIR) not in sys.path:
         sys.path.insert(0, str(_SRC_DIR))
 
-from thelawala_search.engine import SearchEngine
+from .engine import SearchEngine
 
 
 def run_batch(

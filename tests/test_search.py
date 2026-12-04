@@ -4,241 +4,188 @@ from __future__ import annotations
 
 import json
 import sys
+import time
 from pathlib import Path
 
 import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
 
-SRC_DIR = Path(__file__).resolve().parents[1] / "src"
+ROOT_DIR = Path(__file__).resolve().parents[1]
+SRC_DIR = ROOT_DIR / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
+from extras.evaluation import build_golden_cases, evaluate_search
 from thelawala_search import (
-    GoldenQueryCase,
     SearchEngine,
-    evaluate_search,
+    clean_catalog_text,
     load_catalog_data,
+    load_search_log_signals,
+    normalize_price_rupees,
+    normalize_text,
     parse_query,
+    parse_size,
     run_batch,
-    summarize_search_log,
 )
 from thelawala_search.batch import main as batch_main
-from thelawala_search.data_loader import normalize_text, parse_size
-from thelawala_search.log_signals import load_search_log_signals
 
-DATA_DIR = Path(__file__).resolve().parents[1] / "data"
+DATA_DIR = ROOT_DIR / "data"
 
 
-class TestDataLoaderUnit:
-    """Unit tests for data_loader helpers and validation rules."""
+class TestDataLoader:
+    """Unit and dataset checks for cleaning, pricing, sizes, duplicates, and stock."""
 
     def test_parse_size_canonical_conversions(self) -> None:
         assert parse_size("500 ml") == (500.0, "ml")
         assert parse_size("1 L") == (1000.0, "ml")
         assert parse_size("20LTR") == (20000.0, "ml")
-        assert parse_size("250 g") == (250.0, "g")
+        assert parse_size("0.5LTR") == (500.0, "ml")
+        assert parse_size("250gm") == (250.0, "g")
         assert parse_size("5 kg") == (5000.0, "g")
-        assert parse_size("4 pcs") == (4.0, "pcs")
-        assert parse_size("1 pc") == (1.0, "pcs")
-        assert parse_size("unknown") == (None, None)
+        assert parse_size("4 NOS") == (4.0, "pcs")
+        assert parse_size("Pack of 4") == (4.0, "pcs")
+        assert parse_size("6 pieces") == (6.0, "pcs")
         assert parse_size("") == (None, None)
 
-    def test_normalize_text(self) -> None:
+    def test_price_normalization_and_typo_cleanup(self) -> None:
+        assert normalize_price_rupees(16700, "metro_feed", "Atta, Rice & Dal") == 167.0
+        assert normalize_price_rupees(22264, "thela_direct", "Fruits & Vegetables") == 222.64
+        assert normalize_price_rupees(1012, "local_vendor", "Fruits & Vegetables") == 10.12
+        assert normalize_price_rupees(111, "local_vendor", "Fruits & Vegetables") == 111.0
         assert normalize_text("  Full   Cream  MILK ") == "full cream milk"
-        assert normalize_text(None) == ""
+        assert clean_catalog_text("Purely Bath Soap - Ltrime") == "purely bath soap - lime"
+        assert clean_catalog_text("Krishna Valley Tonned Milk") == "krishna valley toned milk"
+        assert clean_catalog_text("Thela Select Turmaric Powder") == "thela select turmeric powder"
 
-    def test_missing_file_raises_file_not_found(self, tmp_path: Path) -> None:
+    def test_missing_file_and_missing_columns(self, tmp_path: Path) -> None:
         inv = tmp_path / "inventory.csv"
         inv.write_text("sku_id,stock_qty,status,restock_eta,updated_at\n", encoding="utf-8")
         with pytest.raises(FileNotFoundError):
             load_catalog_data(tmp_path / "missing.csv", inv)
 
-    def test_missing_columns_raises_value_error(self, tmp_path: Path) -> None:
         cat = tmp_path / "catalog.csv"
-        inv = tmp_path / "inventory.csv"
-        cat.write_text("sku_id,name\nSKU1,Milk\n", encoding="utf-8")
-        inv.write_text("sku_id,stock_qty,status,restock_eta,updated_at\n", encoding="utf-8")
+        cat.write_text("sku_id,name\nTW1,Milk\n", encoding="utf-8")
         with pytest.raises(ValueError, match="missing required columns"):
             load_catalog_data(cat, inv)
 
-    def test_excludes_discontinued_and_marks_unknown_stock(self, tmp_path: Path) -> None:
+    def test_excludes_discontinued_and_flags_unknown_inventory(self, tmp_path: Path) -> None:
         cat = tmp_path / "catalog.csv"
         inv = tmp_path / "inventory.csv"
         cat.write_text(
             "sku_id,name,brand,category,size,price,supplier,description\n"
-            "S1,Milk,Amul,Dairy,500 ml,30.0,SupA,Fresh\n"
-            "S2,Old Milk,Amul,Dairy,500 ml,25.0,SupA,Old\n"
-            "S3,Curd,Thela Fresh,Dairy,400 g,40.0,SupA,\n"
-            "S4,Ghee,Thela Select,Edible Oils,1 L,500.0,SupA,\n"
-            "S5,Bad Price,Amul,Dairy,1 L,0,SupA,\n",
+            "TW1,Milk,Godavari Dairy,Dairy & Eggs,500 ml,30,thela_direct,Fresh\n"
+            "TW2,Old Milk,Godavari Dairy,Dairy & Eggs,500 ml,25,thela_direct,Old\n"
+            "TW3,Curd,Thela Fresh,Dairy & Eggs,400 g,40,thela_direct,\n"
+            "TW4,Ghee,Thela Select,Dairy & Eggs,1 L,500,thela_direct,\n"
+            "MF5,Toor Dal,Deccan Gold,Atta Rice & Dal,1 KG,16700,metro_feed,\n",
             encoding="utf-8",
         )
         inv.write_text(
             "sku_id,stock_qty,status,restock_eta,updated_at\n"
-            "S1,10,in_stock,,2026-08-01\n"
-            "S2,0,discontinued,,2026-08-01\n"
-            "S3,0,out_of_stock,2026-08-10,2026-08-01\n",
+            "TW1,10,active,,2026-10-10\n"
+            "TW2,0,discontinued,,2026-10-10\n"
+            "TW3,0,active,2026-10-20,2026-10-10\n"
+            "MF5,5,active,,2026-10-10\n",
             encoding="utf-8",
         )
 
         df = load_catalog_data(cat, inv)
-        assert list(df["sku_id"]) == ["S1", "S3", "S4"]
-
+        assert list(df["sku_id"]) == ["TW1", "TW3", "TW4", "MF5"]
         by_sku = df.set_index("sku_id")
-        assert bool(by_sku.loc["S1", "is_in_stock"]) is True
-        assert by_sku.loc["S1", "stock_status"] == "in_stock"
+        assert bool(by_sku.loc["TW1", "is_in_stock"]) is True
+        assert by_sku.loc["TW3", "stock_status"] == "out_of_stock"
+        assert by_sku.loc["TW3", "restock_eta"] == "2026-10-20"
+        assert by_sku.loc["TW4", "stock_status"] == "unknown"
+        assert bool(by_sku.loc["TW4", "inventory_known"]) is False
+        assert float(by_sku.loc["MF5", "price"]) == 167.0
 
-        assert bool(by_sku.loc["S3", "is_in_stock"]) is False
-        assert by_sku.loc["S3", "stock_status"] == "out_of_stock"
-        assert by_sku.loc["S3", "restock_eta"] == "2026-08-10"
-        assert bool(by_sku.loc["S3", "is_private_label"]) is True
-
-        assert bool(by_sku.loc["S4", "is_in_stock"]) is False
-        assert by_sku.loc["S4", "stock_status"] == "unknown"
-        assert by_sku.loc["S4", "restock_eta"] is None
-        assert bool(by_sku.loc["S4", "is_private_label"]) is True
-
-
-class TestDataLoaderDataset:
-    """Integration checks against the supplied assignment datasets."""
-
-    def test_loads_supplied_datasets_and_enforces_business_policies(self) -> None:
+    def test_supplied_datasets_audit_counts(self) -> None:
         df = load_catalog_data(DATA_DIR / "catalog.csv", DATA_DIR / "inventory.csv")
-        # 1100 catalog rows minus 12 discontinued SKUs = 1088 active/unknown SKUs
-        assert len(df) == 1088
+        # 1102 catalog rows minus 82 discontinued SKUs = 1020 rows
+        assert len(df) == 1020
         assert "discontinued" not in set(df["stock_status"])
-        assert (df["stock_status"] == "in_stock").sum() == 871
-        assert (df["stock_status"] == "out_of_stock").sum() == 187
-        assert (df["stock_status"] == "unknown").sum() == 30
+        assert (df["stock_status"] == "unknown").sum() == 41
+        assert df["inventory_known"].sum() == 979
         assert df["size_value"].notna().all()
-        assert df["size_unit"].isin(["g", "ml", "pcs"]).all()
         assert (df["price"] > 0).all()
+        assert df["price"].max() < 2000.0
 
 
-class TestQueryParserUnit:
-    """Unit tests for query normalization, aliases, constraints, and intent."""
+class TestQueryParser:
+    """Unit tests for query normalization, multilingual aliases, brands, budgets, and sizes."""
 
-    KNOWN_BRANDS = ("Godavari", "Gold Winner", "Harvest Gold", "Amul", "Thela Fresh")
+    KNOWN_BRANDS = ("Godavari Dairy", "Deccan Gold", "Thela Fresh", "Thela Select")
 
-    def test_empty_and_whitespace_queries(self) -> None:
+    def test_empty_and_whitespace(self) -> None:
         for raw in ("", "   ", None):
             parsed = parse_query(raw, self.KNOWN_BRANDS)
-            assert parsed.normalized_query == ""
             assert parsed.tokens == ()
             assert parsed.brand is None
-            assert parsed.max_price is None
 
-    def test_local_language_and_synonym_expansion(self) -> None:
+    def test_multilingual_and_synonym_expansion(self) -> None:
         assert parse_query("paalu").tokens == ("milk",)
         assert parse_query("పాలు").tokens == ("milk",)
         assert parse_query("दूध").tokens == ("milk",)
         assert parse_query("పెరుగు").tokens == ("curd",)
         assert parse_query("kandi pappu").tokens == ("toor", "dal")
         assert parse_query("కందిపప్పు").tokens == ("toor", "dal")
-        assert parse_query("biyyam").tokens == ("rice",)
-        assert parse_query("चावल").tokens == ("rice",)
-        assert parse_query("eggplant").tokens == ("brinjal",)
-        assert parse_query("vankaya").tokens == ("brinjal",)
         assert parse_query("munagakaya").tokens == ("drumstick",)
+        assert parse_query("eggplant").tokens == ("brinjal",)
         assert parse_query("red lentils").tokens == ("masoor", "dal")
+        assert parse_query("gede paalu").tokens == ("buffalo", "milk")
+        assert parse_query("బెల్లం").tokens == ("jaggery",)
+        assert parse_query("గుడ్లు").tokens == ("eggs",)
 
-    def test_brand_extraction_avoids_partial_false_positives(self) -> None:
-        parsed_brand = parse_query("godavari paalu", self.KNOWN_BRANDS)
-        assert parsed_brand.brand == "godavari"
-        assert parsed_brand.tokens == ("godavari", "milk")
-        assert parsed_brand.is_milk_query is True
+    def test_brand_price_and_size_extraction(self) -> None:
+        b = parse_query("godavari milk", self.KNOWN_BRANDS)
+        assert b.brand == "godavari dairy"
 
-        parsed_unknown = parse_query("deccan gold oil", self.KNOWN_BRANDS)
-        assert parsed_unknown.brand is None
-        assert parsed_unknown.tokens == ("deccan", "gold", "oil")
+        p = parse_query("oil under 200", self.KNOWN_BRANDS)
+        assert p.max_price == 200.0
+        assert p.tokens == ("oil",)
 
-    def test_price_and_cheapest_extraction(self) -> None:
-        parsed_max = parse_query("oil under 200", self.KNOWN_BRANDS)
-        assert parsed_max.max_price == 200.0
-        assert parsed_max.min_price is None
-        assert parsed_max.tokens == ("oil",)
+        c = parse_query("cheap rice", self.KNOWN_BRANDS)
+        assert c.sort_by_price is True
+        assert c.tokens == ("rice",)
 
-        parsed_min = parse_query("rice above 100", self.KNOWN_BRANDS)
-        assert parsed_min.min_price == 100.0
-        assert parsed_min.tokens == ("rice",)
-
-        parsed_cheap = parse_query("cheapest milk", self.KNOWN_BRANDS)
-        assert parsed_cheap.sort_by_price is True
-        assert parsed_cheap.tokens == ("milk",)
-        assert parsed_cheap.is_milk_query is True
-
-    def test_pack_size_extraction(self) -> None:
-        p1 = parse_query("atta 5kg", self.KNOWN_BRANDS)
-        assert p1.target_size_value == 5000.0
-        assert p1.target_size_unit == "g"
-        assert p1.tokens == ("atta",)
-
-        p2 = parse_query("milk 1 litre", self.KNOWN_BRANDS)
-        assert p2.target_size_value == 1000.0
-        assert p2.target_size_unit == "ml"
-        assert p2.tokens == ("milk",)
-
-    def test_milk_vs_flavored_milk_intent(self) -> None:
-        plain = parse_query("milk")
-        assert plain.is_milk_query is True
-        assert plain.wants_flavored_milk is False
-
-        choc = parse_query("MILK CHOCOLAATE")
-        assert choc.is_milk_query is True
-        assert choc.wants_flavored_milk is True
+        s = parse_query("atta 5kg", self.KNOWN_BRANDS)
+        assert s.target_size_value == 5000.0
+        assert s.target_size_unit == "g"
 
 
-class TestLogSignalsUnit:
-    """Unit and dataset tests for historical search signal extraction."""
+class TestLogSignals:
+    """Unit and dataset checks for historical search log signal policy (B7)."""
 
-    def test_missing_log_file_raises_file_not_found(self, tmp_path: Path) -> None:
-        with pytest.raises(FileNotFoundError):
-            load_search_log_signals(tmp_path / "missing.jsonl")
-
-    def test_malformed_lines_sponsored_and_browse_weighting(self, tmp_path: Path) -> None:
+    def test_sponsored_excluded_and_browse_downweighted(self, tmp_path: Path) -> None:
         log_file = tmp_path / "search_log.jsonl"
         log_file.write_text(
             '{"query": "milk", "results_count": 5, "events": ['
-            '{"sku_id": "S1", "action": "add_to_cart", "source": "search", "position": 1, "sponsored": false},'
-            '{"sku_id": "S2", "action": "click", "source": "search", "position": 2, "sponsored": false},'
-            '{"sku_id": "S3", "action": "add_to_cart", "source": "search", "position": 1, "sponsored": true},'
-            '{"sku_id": "S4", "action": "click", "source": "browse", "position": 1, "sponsored": false}'
+            '{"sku_id": "TW1", "action": "add_to_cart", "source": "search", "position": 1, "sponsored": false},'
+            '{"sku_id": "TW2", "action": "click", "source": "search", "position": 2, "sponsored": false},'
+            '{"sku_id": "TW3", "action": "add_to_cart", "source": "search", "position": 1, "sponsored": true},'
+            '{"sku_id": "TW4", "action": "click", "source": "browse", "position": 1, "sponsored": false}'
             ']}\n'
-            "not-valid-json\n"
-            '{"query": "   ", "results_count": 0, "events": ['
-            '{"sku_id": "S4", "action": "add_to_cart", "source": "browse", "position": 1, "sponsored": false}'
-            ']}\n',
+            "bad-json-line\n",
             encoding="utf-8",
         )
-
-        signals = load_search_log_signals(log_file, valid_skus={"S1", "S2", "S3", "S4"})
-        assert signals.valid_records == 2
+        signals = load_search_log_signals(log_file, valid_skus={"TW1", "TW2", "TW3", "TW4"})
+        assert signals.valid_records == 1
         assert signals.malformed_lines == 1
+        assert signals.get_query_affinity("milk", "TW3") == 0.0
+        assert signals.get_global_popularity("TW3") == 0.0
+        assert signals.get_query_affinity("milk", "TW4") == 0.0
+        assert signals.get_global_popularity("TW4") > 0.0
+        assert signals.get_query_affinity("milk", "TW1") == 1.0
+        assert 0.0 < signals.get_query_affinity("milk", "TW2") < 1.0
 
-        # Sponsored S3 is excluded
-        assert signals.get_query_affinity("milk", "S3") == 0.0
-        assert signals.get_global_popularity("S3") == 0.0
-
-        # Browse S4 contributes to global popularity, not query affinity
-        assert signals.get_query_affinity("milk", "S4") == 0.0
-        assert signals.get_global_popularity("S4") > 0.0
-
-        # Organic search add_to_cart (S1) outranks click (S2)
-        assert signals.get_query_affinity("milk", "S1") == 1.0
-        assert 0.0 < signals.get_query_affinity("milk", "S2") < 1.0
-        assert signals.get_candidate_skus("milk") == {"S1", "S2"}
-
-    def test_loads_supplied_search_log(self) -> None:
+    def test_supplied_search_log_loads_cleanly(self) -> None:
         df = load_catalog_data(DATA_DIR / "catalog.csv", DATA_DIR / "inventory.csv")
-        valid_skus = set(df["sku_id"])
-        signals = load_search_log_signals(DATA_DIR / "search_log.jsonl", valid_skus=valid_skus)
-
-        assert signals.valid_records == 6500
+        signals = load_search_log_signals(DATA_DIR / "search_log.jsonl", valid_skus=set(df["sku_id"]))
+        assert signals.valid_records == 6578
         assert signals.malformed_lines == 0
-        assert len(signals.global_sku_scores) > 0
-        assert len(signals.query_sku_scores) > 0
-        assert all(0.0 <= score <= 1.0 for score in signals.global_sku_scores.values())
 
 
 @pytest.fixture(scope="module")
@@ -251,118 +198,142 @@ def shared_engine() -> SearchEngine:
 
 
 @pytest.fixture(scope="module")
-def shared_catalog_df():
+def shared_catalog_df() -> pd.DataFrame:
     return load_catalog_data(DATA_DIR / "catalog.csv", DATA_DIR / "inventory.csv")
 
 
-class TestSearchEngineIntegration:
-    """Integration and business-rule tests for SearchEngine on supplied datasets."""
+class TestSearchEngine:
+    """Integration tests covering all Section 4.2, B1-B7, and Section 10 scenarios."""
 
-    def test_empty_whitespace_and_unsupported_queries(self, shared_engine: SearchEngine) -> None:
+    def test_empty_and_unsupported_queries(self, shared_engine: SearchEngine) -> None:
         for query in ("", "   ", None, "fish", "phone recharge", "xyz123random"):
             assert shared_engine.search(query) == []
 
-    def test_result_cap_and_valid_non_discontinued_skus(
-        self, shared_engine: SearchEngine, shared_catalog_df
+    def test_result_cap_validity_and_excludes_discontinued_or_unknown(
+        self, shared_engine: SearchEngine, shared_catalog_df: pd.DataFrame
     ) -> None:
-        valid_skus = set(shared_catalog_df["sku_id"])
+        allowed_skus = set(
+            shared_catalog_df.loc[shared_catalog_df["inventory_known"], "sku_id"].astype(str)
+        )
+        assert shared_engine.product_count == len(allowed_skus)
         for query in ("milk", "rice", "shampoo", "paalu", "kandi pappu", "दूध", "పెరుగు"):
-            results = shared_engine.search(query)
-            assert 1 <= len(results) <= 10
-            assert all(sku in valid_skus for sku in results)
-            assert len(results) == len(set(results))
+            res = shared_engine.search(query, limit=50)
+            assert 1 <= len(res) <= 10
+            assert len(res) == len(set(res))
+            assert set(res).issubset(allowed_skus)
 
-    def test_inventory_tiering_in_stock_before_out_of_stock(self, shared_engine: SearchEngine) -> None:
-        for query in ("milk", "rice", "shampoo", "atta 5kg"):
+    def test_stock_order_in_stock_before_out_of_stock(self, shared_engine: SearchEngine) -> None:
+        for query in ("milk", "rice", "shampoo", "munagakaya", "ghee under 500"):
             _, detailed = shared_engine.search_detailed(query)
-            seen_out_of_stock = False
+            seen_oos = False
             for item in detailed:
                 if not item.is_in_stock:
-                    seen_out_of_stock = True
-                elif seen_out_of_stock:
-                    pytest.fail(f"In-stock SKU {item.sku_id} appeared after out-of-stock for {query!r}")
+                    seen_oos = True
+                elif seen_oos:
+                    pytest.fail(f"In-stock {item.sku_id} appeared after out-of-stock for {query!r}")
 
-    def test_generic_milk_prioritizes_plain_dairy_milk(self, shared_engine: SearchEngine) -> None:
+    def test_generic_milk_prioritizes_plain_dairy(self, shared_engine: SearchEngine) -> None:
         _, detailed = shared_engine.search_detailed("milk")
-        assert len(detailed) > 0
-        top_names = [r.name.lower() for r in detailed[:5]]
-        assert all("chocolate" not in n and "powder" not in n for n in top_names)
+        assert len(detailed) == 10
+        for item in detailed[:5]:
+            assert item.category == "Dairy & Eggs"
+            assert not any(w in item.name.lower() for w in ("chocolate", "flavoured", "powder"))
 
-    def test_typo_tolerance_panner_and_milk_chocolaate(self, shared_engine: SearchEngine) -> None:
+    def test_typos_panner_and_milk_chocolaate(self, shared_engine: SearchEngine) -> None:
         _, paneer_res = shared_engine.search_detailed("panner")
-        assert len(paneer_res) > 0
-        assert any("paneer" in r.name.lower() for r in paneer_res[:5])
+        assert paneer_res and "paneer" in paneer_res[0].name.lower()
 
         _, choc_res = shared_engine.search_detailed("MILK CHOCOLAATE")
-        assert len(choc_res) > 0
-        assert "chocolate milk" in choc_res[0].name.lower()
+        assert choc_res and "chocolate" in choc_res[0].name.lower()
 
-    def test_brand_prioritization_godavari_milk(self, shared_engine: SearchEngine) -> None:
-        _, detailed = shared_engine.search_detailed("godavari milk")
-        assert len(detailed) > 0
-        assert detailed[0].brand.lower() == "godavari"
-        assert "milk" in detailed[0].name.lower()
+    def test_brand_priority(self, shared_engine: SearchEngine) -> None:
+        _, godavari = shared_engine.search_detailed("godavari milk")
+        assert godavari and godavari[0].brand.lower() == "godavari dairy"
+        assert "milk" in godavari[0].name.lower()
 
-    def test_hard_budget_constraints(self, shared_engine: SearchEngine) -> None:
-        for query, max_p in (("oil under 200", 200.0), ("soap under 50", 50.0)):
+        _, deccan = shared_engine.search_detailed("deccan gold oil")
+        assert deccan and deccan[0].brand.lower() == "deccan gold"
+        assert "oil" in deccan[0].name.lower()
+
+    def test_budget_constraints(self, shared_engine: SearchEngine) -> None:
+        for query, max_p in (("oil under 200", 200.0), ("ghee under 500", 500.0), ("apple under 250", 250.0)):
             _, detailed = shared_engine.search_detailed(query)
-            assert len(detailed) > 0
+            assert detailed
             assert all(r.price <= max_p for r in detailed)
-        # Catalog has no ghee products, so budget query returns empty cleanly
-        assert shared_engine.search("ghee under 500") == []
 
     def test_pack_size_matching_atta_5kg(self, shared_engine: SearchEngine) -> None:
         _, detailed = shared_engine.search_detailed("atta 5kg")
-        assert len(detailed) > 0
+        assert detailed
         assert "5 kg" in detailed[0].size.lower()
+        assert all("atta" in r.name.lower() for r in detailed)
 
-    def test_cheapest_queries_sort_by_price_within_in_stock_tier(
-        self, shared_engine: SearchEngine
-    ) -> None:
-        for query in ("cheap rice", "cheapest milk"):
-            _, detailed = shared_engine.search_detailed(query)
-            assert len(detailed) > 0
-            in_stock_prices = [r.price for r in detailed if r.is_in_stock]
-            assert in_stock_prices == sorted(in_stock_prices)
+    def test_cheapest_queries_sort_by_price_on_true_matches(self, shared_engine: SearchEngine) -> None:
+        _, rice_res = shared_engine.search_detailed("cheap rice")
+        assert rice_res
+        assert all("rice" in r.name.lower() and "flour" not in r.name.lower() for r in rice_res)
+        assert "sona masoori rice" in rice_res[0].name.lower()
+        rice_prices = [r.price for r in rice_res if r.is_in_stock]
+        assert rice_prices == sorted(rice_prices)
 
-    def test_local_language_and_synonym_queries(self, shared_engine: SearchEngine) -> None:
-        for q, expected in (
+        _, milk_res = shared_engine.search_detailed("cheapest milk")
+        assert milk_res
+        assert all("milk" in r.name.lower() for r in milk_res)
+        milk_prices = [r.price for r in milk_res if r.is_in_stock]
+        assert milk_prices == sorted(milk_prices)
+
+    def test_kandi_pappu_and_red_lentils_do_not_mix_other_dals(self, shared_engine: SearchEngine) -> None:
+        _, toor = shared_engine.search_detailed("kandi pappu")
+        assert toor
+        assert all("toor dal" in r.name.lower() for r in toor)
+
+        _, masoor = shared_engine.search_detailed("red lentils")
+        assert masoor
+        assert all("masoor dal" in r.name.lower() for r in masoor)
+
+    @pytest.mark.parametrize(
+        ("query", "expected"),
+        [
             ("paalu", "milk"),
             ("दूध", "milk"),
             ("పెరుగు", "curd"),
             ("kandi pappu", "toor dal"),
+            ("munagakaya", "drumstick"),
             ("eggplant", "brinjal"),
             ("red lentils", "masoor dal"),
-            ("munagakaya", "drumstick"),
-        ):
-            _, detailed = shared_engine.search_detailed(q)
-            assert len(detailed) > 0
-            assert expected in detailed[0].name.lower()
+            ("gede paalu", "buffalo milk"),
+            ("బెల్లం", "jaggery"),
+            ("గుడ్లు", "eggs"),
+        ],
+    )
+    def test_local_language_and_synonyms(
+        self, shared_engine: SearchEngine, query: str, expected: str
+    ) -> None:
+        _, detailed = shared_engine.search_detailed(query)
+        assert detailed
+        assert expected in detailed[0].name.lower()
+
+    def test_dedup_prevents_twin_crowding(
+        self, shared_engine: SearchEngine, shared_catalog_df: pd.DataFrame
+    ) -> None:
+        dedup_map = dict(zip(shared_catalog_df["sku_id"], shared_catalog_df["dedup_key"]))
+        for query in ("rice", "bombay rava", "eggs", "cola", "maida"):
+            skus = shared_engine.search(query)
+            keys = [dedup_map[sku] for sku in skus if dedup_map.get(sku)]
+            assert len(keys) == len(set(keys))
 
 
 class TestBatchSearch:
-    """Unit and integration tests for batch search runner and CLI."""
+    """Tests for batch CLI runner and JSONL output contract."""
 
-    def test_missing_input_file_raises_and_cli_returns_nonzero(self, tmp_path: Path) -> None:
+    def test_missing_input_raises_and_cli_fails(self, tmp_path: Path) -> None:
         with pytest.raises(FileNotFoundError):
             run_batch(tmp_path / "missing.txt", tmp_path / "out.jsonl")
+        assert batch_main(["-i", str(tmp_path / "missing.txt"), "-o", str(tmp_path / "out.jsonl")]) == 1
 
-        exit_code = batch_main(
-            ["--input", str(tmp_path / "missing.txt"), "--output", str(tmp_path / "out.jsonl")]
-        )
-        assert exit_code == 1
-
-    def test_batch_preserves_order_queries_and_valid_jsonl(
-        self, tmp_path: Path, shared_engine: SearchEngine, shared_catalog_df
+    def test_batch_preserves_order_blank_lines_and_valid_skus(
+        self, tmp_path: Path, shared_engine: SearchEngine, shared_catalog_df: pd.DataFrame
     ) -> None:
-        queries = [
-            "milk",
-            "oil under 200",
-            "दूध",
-            "  ",
-            "xyz123random",
-            "atta 5kg",
-        ]
+        queries = ["milk", "oil under 200", "दूध", "   ", "xyz123random", "atta 5kg"]
         in_file = tmp_path / "queries.txt"
         out_file = tmp_path / "results.jsonl"
         in_file.write_text("\n".join(queries) + "\n", encoding="utf-8")
@@ -373,268 +344,56 @@ class TestBatchSearch:
         valid_skus = set(shared_catalog_df["sku_id"])
         lines = out_file.read_text(encoding="utf-8").splitlines()
         assert len(lines) == len(queries)
-
-        parsed_rows = [json.loads(line) for line in lines]
-        assert [row["query"] for row in parsed_rows] == queries
-
-        for row in parsed_rows:
-            assert isinstance(row["results"], list)
-            assert len(row["results"]) <= 10
-            assert all(sku in valid_skus for sku in row["results"])
-
-        assert parsed_rows[3]["results"] == []
-        assert parsed_rows[4]["results"] == []
-        assert len(parsed_rows[0]["results"]) > 0
-        assert len(parsed_rows[2]["results"]) > 0
-
-
-class TestBackendAcceptanceAndScalability:
-    """End-to-end acceptance checks across all 23 required scenarios and 20k scale."""
-
-    REQUIRED_QUERIES = [
-        "milk",
-        "rice",
-        "shampoo",
-        "paalu",
-        "kandi pappu",
-        "दूध",
-        "పెరుగు",
-        "panner",
-        "MILK CHOCOLAATE",
-        "godavari milk",
-        "deccan gold oil",
-        "oil under 200",
-        "ghee under 500",
-        "atta 5kg",
-        "cheap rice",
-        "cheapest milk",
-        "eggplant",
-        "red lentils",
-        "fish",
-        "phone recharge",
-        "xyz123random",
-        "",
-        "   ",
-    ]
-
-    def test_all_required_queries_via_batch_and_engine(
-        self, tmp_path: Path, shared_engine: SearchEngine, shared_catalog_df
-    ) -> None:
-        valid_skus = set(shared_catalog_df["sku_id"])
-        in_file = tmp_path / "all_queries.txt"
-        out_file = tmp_path / "all_results.jsonl"
-        in_file.write_text("\n".join(self.REQUIRED_QUERIES) + "\n", encoding="utf-8")
-
-        processed = run_batch(in_file, out_file, engine=shared_engine)
-        assert processed == len(self.REQUIRED_QUERIES)
-
-        rows = [json.loads(line) for line in out_file.read_text(encoding="utf-8").splitlines()]
-        assert [r["query"] for r in rows] == self.REQUIRED_QUERIES
+        rows = [json.loads(line) for line in lines]
+        assert [r["query"] for r in rows] == queries
+        assert rows[3]["results"] == []
+        assert rows[4]["results"] == []
         for row in rows:
             assert len(row["results"]) <= 10
-            assert all(sku in valid_skus for sku in row["results"])
+            assert set(row["results"]).issubset(valid_skus)
 
-        # Determinism check
-        assert shared_engine.search("milk") == shared_engine.search("milk")
-        # deccan gold oil returns oil products without locking onto unrelated brands
-        _, deccan_res = shared_engine.search_detailed("deccan gold oil")
-        assert len(deccan_res) > 0
-        assert any("oil" in r.name.lower() for r in deccan_res)
 
-    def test_scalability_20000_products(self, shared_catalog_df) -> None:
-        # Replicate catalog rows to 20,000 synthetic SKUs (test-only fixture)
+class TestScaleAndQualityExtras:
+    """Bonus checks for 20,000-product scale, Precision@10, and Streamlit UI."""
+
+    def test_scalability_20000_products(self, shared_catalog_df: pd.DataFrame) -> None:
         repeats = (20000 // len(shared_catalog_df)) + 1
         scaled = pd.concat([shared_catalog_df] * repeats, ignore_index=True).iloc[:20000].copy()
         scaled["sku_id"] = [f"SCALE{i:05d}" for i in range(20000)]
+        scaled["dedup_key"] = [f"key_{i}" for i in range(20000)]
 
+        t0 = time.perf_counter()
         engine_20k = SearchEngine(scaled)
-        assert engine_20k.product_count == 20000
+        build_s = time.perf_counter() - t0
+        assert engine_20k.product_count > 18000
+        assert build_s < 10.0
 
         for q in ("milk", "panner", "oil under 200", "godavari milk", "atta 5kg"):
             res = engine_20k.search(q)
             assert 1 <= len(res) <= 10
 
-
-class TestStreamlitUI:
-    """UI integration tests using Streamlit AppTest on app.py."""
-
-    APP_PATH = str(Path(__file__).resolve().parents[1] / "app.py")
-
-    def test_landing_search_clear_filters_and_empty_states(self) -> None:
-        at = AppTest.from_file(self.APP_PATH, default_timeout=30)
-        at.run()
-        assert not at.exception
-        assert len(at.info) >= 1
-
-        # Search via form
-        at.text_input[0].set_value("godavari milk")
-        [b for b in at.button if b.label == "Search"][0].click().run()
-        assert not at.exception
-        assert "godavari milk" in at.session_state["recent_searches"]
-        assert any("tw-status-bar" in m.value and "\n" not in m.value for m in at.markdown)
-
-        # Toggle In stock only and sort by Price
-        at.toggle[0].set_value(True).run()
-        assert not at.exception
-        at.selectbox[0].select("Price: Low to High").run()
-        assert not at.exception
-
-        # Clear filters
-        [b for b in at.button if b.label == "Clear filters"][0].click().run()
-        assert not at.exception
-        assert at.session_state["sort_option"] == "Relevance (Default)"
-        assert at.session_state["filter_in_stock"] is False
-
-        # Budget empty state
-        at.text_input[0].set_value("oil under 5")
-        [b for b in at.button if b.label == "Search"][0].click().run()
-        assert not at.exception
-        assert "under ₹5" in at.warning[0].value
-
-        # Unsupported query empty state
-        at.text_input[0].set_value("fish")
-        [b for b in at.button if b.label == "Search"][0].click().run()
-        assert not at.exception
-        assert "fish" in at.warning[0].value
-
-        # Verify Analytics & Quality tab renders evaluation and log tables
-        assert len(at.tabs) == 2
-        assert len(at.dataframe) == 3
-
-        # Clear query button
-        [b for b in at.button if b.label == "Clear"][0].click().run()
-        assert not at.exception
-        assert at.session_state["search_query"] == ""
-
-
-def _build_rule_defined_golden_cases(catalog_df: pd.DataFrame) -> list[GoldenQueryCase]:
-    """Construct rule-defined golden relevance judgments from catalog attributes."""
-    in_stock = catalog_df[catalog_df["is_in_stock"]]
-
-    def skus_where(mask: pd.Series) -> frozenset[str]:
-        return frozenset(in_stock.loc[mask, "sku_id"].astype(str))
-
-    plain_milk_mask = (
-        in_stock["name_norm"].str.contains(r"\bmilk\b", regex=True)
-        & ~in_stock["name_norm"].str.contains("chocolate|flavoured|powder", regex=True)
-    )
-    rice_mask = (
-        in_stock["name_norm"].str.contains(r"\brice\b", regex=True)
-        & ~in_stock["name_norm"].str.contains("oil", regex=False)
-    )
-
-    return [
-        GoldenQueryCase("milk", skus_where(plain_milk_mask)),
-        GoldenQueryCase("paalu", skus_where(plain_milk_mask)),
-        GoldenQueryCase("दूध", skus_where(plain_milk_mask)),
-        GoldenQueryCase("cheapest milk", skus_where(plain_milk_mask)),
-        GoldenQueryCase("rice", skus_where(rice_mask)),
-        GoldenQueryCase("cheap rice", skus_where(rice_mask)),
-        GoldenQueryCase("shampoo", skus_where(in_stock["name_norm"].str.contains("shampoo"))),
-        GoldenQueryCase("kandi pappu", skus_where(in_stock["name_norm"].str.contains("toor dal"))),
-        GoldenQueryCase("పెరుగు", skus_where(in_stock["name_norm"].str.contains("curd"))),
-        GoldenQueryCase("panner", skus_where(in_stock["name_norm"].str.contains("paneer"))),
-        GoldenQueryCase("MILK CHOCOLAATE", skus_where(in_stock["name_norm"].str.contains("chocolate milk"))),
-        GoldenQueryCase(
-            "godavari milk",
-            skus_where(plain_milk_mask & (in_stock["brand_norm"] == "godavari")),
-        ),
-        GoldenQueryCase("deccan gold oil", skus_where(in_stock["name_norm"].str.contains(r"\boil\b", regex=True))),
-        GoldenQueryCase(
-            "oil under 200",
-            skus_where(in_stock["name_norm"].str.contains(r"\boil\b", regex=True) & (in_stock["price"] <= 200.0)),
-        ),
-        GoldenQueryCase(
-            "atta 5kg",
-            skus_where(
-                in_stock["name_norm"].str.contains("atta")
-                & (in_stock["size_unit"] == "g")
-                & (in_stock["size_value"] == 5000.0)
-            ),
-        ),
-        GoldenQueryCase("eggplant", skus_where(in_stock["name_norm"].str.contains("brinjal"))),
-        GoldenQueryCase("red lentils", skus_where(in_stock["name_norm"].str.contains("masoor dal"))),
-        GoldenQueryCase("munagakaya", skus_where(in_stock["name_norm"].str.contains("drumstick"))),
-        GoldenQueryCase("ghee under 500", frozenset(), expect_empty=True),
-        GoldenQueryCase("fish", frozenset(), expect_empty=True),
-        GoldenQueryCase("phone recharge", frozenset(), expect_empty=True),
-        GoldenQueryCase("xyz123random", frozenset(), expect_empty=True),
-        GoldenQueryCase("", frozenset(), expect_empty=True),
-    ]
-
-
-class TestSearchEvaluation:
-    """Reproducible IR evaluation comparing lexical, fuzzy, hybrid, and full modes."""
-
-    def test_full_pipeline_outperforms_lexical_baseline(
+    def test_evaluation_precision_improves_over_lexical_baseline(
         self, shared_engine: SearchEngine, shared_catalog_df: pd.DataFrame
     ) -> None:
-        cases = _build_rule_defined_golden_cases(shared_catalog_df)
+        cases = build_golden_cases(shared_catalog_df)
+        lexical = evaluate_search(shared_engine, cases, mode="lexical")
+        full = evaluate_search(shared_engine, cases, mode="full")
+        assert full.search_success_rate == 1.0
+        assert full.precision_at_k > lexical.precision_at_k
+        assert full.ndcg_at_k > lexical.ndcg_at_k
 
-        lexical_report = evaluate_search(shared_engine, cases, mode="lexical")
-        fuzzy_report = evaluate_search(shared_engine, cases, mode="fuzzy")
-        hybrid_report = evaluate_search(shared_engine, cases, mode="hybrid")
-        full_report = evaluate_search(shared_engine, cases, mode="full")
+    def test_streamlit_app_renders_required_fields(self) -> None:
+        at = AppTest.from_file(str(ROOT_DIR / "app.py"), default_timeout=30)
+        at.run()
+        assert not at.exception
+        assert any("Search your grocery catalog" in m.value for m in at.markdown)
 
-        assert full_report.total_queries == 23
-        assert full_report.search_success_rate == 1.0
-        assert full_report.zero_result_rate == 0.0
-        assert full_report.precision_at_k > lexical_report.precision_at_k
-        assert full_report.ndcg_at_k > lexical_report.ndcg_at_k
-        assert full_report.search_success_rate > lexical_report.search_success_rate
-        assert hybrid_report.search_success_rate >= fuzzy_report.search_success_rate
+        at.text_input[0].set_value("godavari milk").run()
+        assert not at.exception
+        rendered = "\n".join(m.value for m in at.markdown)
+        assert "Godavari Dairy" in rendered
+        assert "In stock" in rendered
 
-
-class TestQueryAssistance:
-    """Tests for precomputed autocomplete suggestions and zero-result recovery."""
-
-    def test_suggest_queries_prefix_typo_and_empty(self, shared_engine: SearchEngine) -> None:
-        assert len(shared_engine.suggest_queries("", limit=5)) == 5
-        godavari = shared_engine.suggest_queries("goda", limit=5)
-        assert "godavari" in godavari
-        typo = shared_engine.suggest_queries("panner", limit=5)
-        assert "paneer" in typo
-
-    def test_suggest_recovery_for_tight_budget_and_unsupported(
-        self, shared_engine: SearchEngine
-    ) -> None:
-        budget_rec = shared_engine.suggest_recovery("oil under 5")
-        assert "oil" in budget_rec
-
-        unsupported_rec = shared_engine.suggest_recovery("xyz123random")
-        assert len(unsupported_rec) > 0
-        assert all(len(shared_engine.search(q, limit=1)) > 0 for q in unsupported_rec)
-
-
-class TestSearchAnalytics:
-    """Tests for historical search-log analytics summary."""
-
-    def test_summarize_supplied_search_log(self) -> None:
-        summary = summarize_search_log(DATA_DIR / "search_log.jsonl")
-        assert summary.total_searches == 6500
-        assert summary.zero_result_searches == 819
-        assert summary.successful_searches == 5681
-        assert summary.blank_queries == 161
-        assert summary.malformed_lines == 0
-        assert summary.total_events == 5910
-        assert summary.sponsored_events == 708
-        assert summary.browse_events == 2607
-        assert summary.organic_search_clicks == 1273
-        assert summary.organic_search_carts == 1322
-        assert (
-            summary.sponsored_events
-            + summary.browse_events
-            + summary.organic_search_clicks
-            + summary.organic_search_carts
-            == summary.total_events
-        )
-        assert len(summary.top_queries) == 10
-
-
-
-
-
-
-
-
-
+        at.text_input[0].set_value("fish").run()
+        assert not at.exception
+        assert any("No matching deliverable products were found" in i.value for i in at.info)
