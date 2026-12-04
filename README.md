@@ -1,5 +1,22 @@
 # Thelawala Grocery Search
 
+## Table of Contents
+- [1. Project Overview](#1-project-overview)
+- [2. Technology Stack](#2-technology-stack)
+- [3. Project Structure](#3-project-structure)
+- [4. Dataset Understanding & Data Findings (Section 3.4)](#4-dataset-understanding--data-findings-section-34)
+- [5. Search Architecture](#5-search-architecture)
+- [6. Business Decisions and Ranking Strategy (B1–B7)](#6-business-decisions-and-ranking-strategy-b1b7)
+- [7. Interactive Search Application](#7-interactive-search-application)
+- [8. Batch Search](#8-batch-search)
+- [9. Installation and Execution](#9-installation-and-execution)
+- [10. Testing & Quality Evaluation](#10-testing--quality-evaluation)
+- [11. Performance and Scalability](#11-performance-and-scalability)
+- [12. Limitations and Future Improvements](#12-limitations-and-future-improvements)
+- [13. Conclusion](#13-conclusion)
+
+---
+
 ## 1. Project Overview
 
 Thelawala Grocery Search is a local, relevance-based grocery product search system developed as part of the Two Theta take-home assignment.
